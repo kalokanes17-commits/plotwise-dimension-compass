@@ -1,0 +1,50 @@
+import type { DimensionEntry } from "@/data/dimensions";
+import type { Lang } from "@/lib/i18n/dictionary";
+
+export type AssistantMode = "demo" | "live";
+
+/** A citation the reply relies on. `verified: false` must be shown as "needs verification". */
+export interface ReplySource {
+  document: string;
+  clause?: string;
+  verified: boolean;
+}
+
+/** Structured reply so any provider (demo or a real model) renders through the same card. */
+export interface AssistantReply {
+  mode: AssistantMode;
+  lang: Lang;
+  title: string;
+  intro?: string;
+  results?: { label: string; value: string; formula?: string }[];
+  steps?: string[];
+  entries?: DimensionEntry[];
+  considerations?: string[];
+  clarify?: string[];
+  sources?: ReplySource[];
+  notices?: { tone: "info" | "caution"; text: string }[];
+  links?: ("library" | "calculator")[];
+  libraryCategory?: DimensionEntry["category"];
+}
+
+export type ChatMessage =
+  | { id: string; role: "user"; text: string }
+  | { id: string; role: "assistant"; reply: AssistantReply }
+  | { id: string; role: "error"; text: string };
+
+export interface AssistantRequest {
+  messages: ChatMessage[];
+  /** Language the reply must be written in (the interface language). */
+  lang: Lang;
+  signal?: AbortSignal;
+}
+
+/**
+ * Contract every assistant backend implements. To connect a real model, add a provider
+ * that calls a server function (keeping API keys server-side) and returns AssistantReply.
+ */
+export interface AssistantProvider {
+  id: string;
+  mode: AssistantMode;
+  respond(request: AssistantRequest): Promise<AssistantReply>;
+}
