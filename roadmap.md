@@ -6,3 +6,4 @@
 - [x] Fix "Жобалауды бастау" 404 — button and menu must open existing pages
 - [x] Add back-to-home button on the Assistant page
 - [x] Test navigation on desktop and mobile
+- [x] Fix blank-screen preview error (duplicate React after mid-session re-optimize)
