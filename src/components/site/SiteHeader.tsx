@@ -45,11 +45,19 @@ export function SiteHeader() {
           <LanguageSwitcher />
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button variant="outline" size="icon" className="lg:hidden" aria-label={t.nav.openMenu}>
+              <Button
+                variant="outline"
+                size="icon"
+                className="lg:hidden"
+                aria-label={t.nav.openMenu}
+              >
                 <Menu />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[300px] border-l border-border bg-background p-6">
+            <SheetContent
+              side="right"
+              className="w-[300px] border-l border-border bg-background p-6"
+            >
               <SheetTitle className="mb-8">
                 <Logo />
               </SheetTitle>

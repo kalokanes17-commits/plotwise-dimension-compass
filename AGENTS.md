@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- All UI text lives in `src/lib/i18n/dictionary.ts` (RU + KZ, same shape); components read it via `useLanguage()` — keeps both languages complete and switchable.
+- The assistant backend is chosen in `src/lib/assistant/index.ts` behind the `AssistantProvider` interface returning structured `AssistantReply`; a live model must be a new provider calling a server function, never browser-side keys — UI stays unchanged when AI is connected.
+- The demo provider answers only from `src/data/dimensions.ts` and deterministic math and must stay labeled demo — no fabricated AI answers.
+- Reference entries carry a `status`; only values confirmed by a document and clause may use `verified` — prevents presenting unverified values as legal requirements.
+- Calculator math and input validation live in `src/lib/calc.ts` with tests in `src/lib/calc.test.ts`.

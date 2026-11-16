@@ -1,5 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BookOpenCheck, Calculator, FileSearch, Layers, MessagesSquare, Ruler, Scale } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpenCheck,
+  Calculator,
+  FileSearch,
+  Layers,
+  MessagesSquare,
+  Ruler,
+  Scale,
+} from "lucide-react";
 
 import { BlueprintPlan } from "@/components/site/BlueprintPlan";
 import { Button } from "@/components/ui/button";
@@ -18,7 +27,8 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "PlotWise AI — Проектируйте умнее. Стройте лучше." },
       {
         property: "og:description",
-        content: "Интеллектуальный помощник по архитектурным размерам и планировке для студентов и архитекторов.",
+        content:
+          "Интеллектуальный помощник по архитектурным размерам и планировке для студентов и архитекторов.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -48,7 +58,10 @@ function HomePage() {
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-border">
         <div className="blueprint-grid absolute inset-0" aria-hidden="true" />
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-background to-transparent" aria-hidden="true" />
+        <div
+          className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-background to-transparent"
+          aria-hidden="true"
+        />
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-[1.05fr_1fr] lg:px-8 lg:py-24">
           <div className="animate-fade-up">
             <p className="eyebrow mb-6 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-card px-3 py-1.5 text-primary">
@@ -60,7 +73,9 @@ function HomePage() {
               <br />
               <span className="text-primary">{h.title2}</span>
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">{h.subtitle}</p>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
+              {h.subtitle}
+            </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Button asChild size="xl" variant="navy">
                 <Link to="/assistant">
@@ -106,7 +121,9 @@ function HomePage() {
             ].map((s) => (
               <div key={s.label} className="px-4 py-5 sm:px-8 sm:py-6">
                 <dt className="sr-only">{s.label}</dt>
-                <dd className="font-display text-2xl font-medium text-foreground sm:text-3xl">{s.value}</dd>
+                <dd className="font-display text-2xl font-medium text-foreground sm:text-3xl">
+                  {s.value}
+                </dd>
                 <dd className="mt-1 text-xs text-muted-foreground sm:text-sm">{s.label}</dd>
               </div>
             ))}
@@ -117,10 +134,16 @@ function HomePage() {
       {/* Features */}
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
         <p className="eyebrow mb-3 text-primary">{h.featuresEyebrow}</p>
-        <h2 className="max-w-2xl text-2xl font-medium text-foreground md:text-3xl">{h.featuresTitle}</h2>
+        <h2 className="max-w-2xl text-2xl font-medium text-foreground md:text-3xl">
+          {h.featuresTitle}
+        </h2>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {features.map(({ to, Icon, title, desc, code }) => (
-            <Link key={to} to={to} className="card-surface card-interactive group flex flex-col p-7">
+            <Link
+              key={to}
+              to={to}
+              className="card-surface card-interactive group flex flex-col p-7"
+            >
               <div className="flex items-center justify-between">
                 <span className="flex size-12 items-center justify-center rounded-xl bg-secondary text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                   <Icon className="size-5" />
@@ -143,9 +166,16 @@ function HomePage() {
         <div className="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1.6fr] lg:px-8">
           <div>
             <p className="eyebrow mb-3 text-primary">{h.principlesEyebrow}</p>
-            <h2 className="text-2xl font-medium text-foreground md:text-3xl">{h.principlesTitle}</h2>
-            <p className="mt-4 text-base leading-relaxed text-muted-foreground">{h.principlesSubtitle}</p>
-            <BookOpenCheck className="mt-10 hidden size-24 stroke-[0.8] text-primary/40 lg:block" aria-hidden="true" />
+            <h2 className="text-2xl font-medium text-foreground md:text-3xl">
+              {h.principlesTitle}
+            </h2>
+            <p className="mt-4 text-base leading-relaxed text-muted-foreground">
+              {h.principlesSubtitle}
+            </p>
+            <BookOpenCheck
+              className="mt-10 hidden size-24 stroke-[0.8] text-primary/40 lg:block"
+              aria-hidden="true"
+            />
           </div>
           <ul className="grid gap-4">
             {principles.map(({ Icon, title, desc }, i) => (
@@ -153,7 +183,9 @@ function HomePage() {
                 <span className="font-mono text-xs text-muted-foreground">0{i + 1}</span>
                 <Icon className="size-5 shrink-0 text-primary" aria-hidden="true" />
                 <div>
-                  <h3 className="font-sans text-base font-semibold tracking-normal text-foreground">{title}</h3>
+                  <h3 className="font-sans text-base font-semibold tracking-normal text-foreground">
+                    {title}
+                  </h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{desc}</p>
                 </div>
               </li>

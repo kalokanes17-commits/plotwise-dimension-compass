@@ -25,10 +25,14 @@ export const Route = createFileRoute("/calculator")({
       { title: "Калькулятор площади и объёма помещения — PlotWise AI" },
       {
         name: "description",
-        content: "Рассчитайте площадь, периметр и объём помещения по длине, ширине и высоте в метрах или сантиметрах.",
+        content:
+          "Рассчитайте площадь, периметр и объём помещения по длине, ширине и высоте в метрах или сантиметрах.",
       },
       { property: "og:title", content: "Калькулятор площади и объёма — PlotWise AI" },
-      { property: "og:description", content: "Точный расчёт площади и объёма помещения с проверкой введённых значений." },
+      {
+        property: "og:description",
+        content: "Точный расчёт площади и объёма помещения с проверкой введённых значений.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -41,17 +45,21 @@ interface Result {
   unit: LengthUnit;
   l: number;
   w: number;
-  h?: number;
+  h?: number | undefined;
   area: number;
   perimeter: number;
-  volume?: number;
+  volume?: number | undefined;
 }
 
 function CalculatorPage() {
   const { t } = useLanguage();
   const c = t.calculator;
   const [unit, setUnit] = useState<LengthUnit>("m");
-  const [values, setValues] = useState<Record<Field, string>>({ length: "", width: "", height: "" });
+  const [values, setValues] = useState<Record<Field, string>>({
+    length: "",
+    width: "",
+    height: "",
+  });
   const [errors, setErrors] = useState<Partial<Record<Field, MeasurementError>>>({});
   const [result, setResult] = useState<Result | null>(null);
   const u = unit === "m" ? t.units.m : t.units.cm;
@@ -105,7 +113,12 @@ function CalculatorPage() {
   const fields: { id: Field; label: string; hint?: string; placeholder: string }[] = [
     { id: "length", label: c.length, placeholder: unit === "m" ? "5,2" : "520" },
     { id: "width", label: c.width, placeholder: unit === "m" ? "4,0" : "400" },
-    { id: "height", label: c.height, hint: c.heightOptional, placeholder: unit === "m" ? "2,7" : "270" },
+    {
+      id: "height",
+      label: c.height,
+      hint: c.heightOptional,
+      placeholder: unit === "m" ? "2,7" : "270",
+    },
   ];
 
   const m = (v: number, un: LengthUnit) => `${formatNumber(toMeters(v, un))} м`;
@@ -117,7 +130,11 @@ function CalculatorPage() {
         <form onSubmit={onSubmit} noValidate className="card-surface p-6 sm:p-8">
           <div className="mb-7">
             <p className="eyebrow mb-3 text-muted-foreground">{c.units}</p>
-            <div className="inline-flex rounded-lg border border-border bg-muted p-0.5" role="group" aria-label={c.units}>
+            <div
+              className="inline-flex rounded-lg border border-border bg-muted p-0.5"
+              role="group"
+              aria-label={c.units}
+            >
               {(["m", "cm"] as const).map((un) => (
                 <button
                   key={un}
@@ -126,7 +143,9 @@ function CalculatorPage() {
                   aria-pressed={unit === un}
                   className={cn(
                     "rounded-md px-4 py-1.5 text-sm font-medium transition-all",
-                    unit === un ? "bg-card text-foreground shadow-soft" : "text-muted-foreground hover:text-foreground",
+                    unit === un
+                      ? "bg-card text-foreground shadow-soft"
+                      : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {un === "m" ? `${c.meters} (${t.units.m})` : `${c.centimeters} (${t.units.cm})`}
@@ -140,9 +159,14 @@ function CalculatorPage() {
               const err = errors[f.id];
               return (
                 <div key={f.id} className="space-y-2">
-                  <Label htmlFor={f.id} className="flex flex-wrap items-baseline gap-2 text-sm font-medium">
+                  <Label
+                    htmlFor={f.id}
+                    className="flex flex-wrap items-baseline gap-2 text-sm font-medium"
+                  >
                     {f.label}
-                    {f.hint && <span className="text-xs font-normal text-muted-foreground">— {f.hint}</span>}
+                    {f.hint && (
+                      <span className="text-xs font-normal text-muted-foreground">— {f.hint}</span>
+                    )}
                   </Label>
                   <div className="relative">
                     <Input
@@ -178,7 +202,13 @@ function CalculatorPage() {
               <Calculator />
               {c.calculate}
             </Button>
-            <Button type="button" size="xl" variant="outline" className="rounded-xl" onClick={reset}>
+            <Button
+              type="button"
+              size="xl"
+              variant="outline"
+              className="rounded-xl"
+              onClick={reset}
+            >
               <RotateCcw />
               {c.reset}
             </Button>
@@ -192,31 +222,58 @@ function CalculatorPage() {
         <section className="card-surface overflow-hidden" aria-live="polite">
           <div className="flex items-center justify-between border-b border-border px-6 py-4">
             <h2 className="font-sans text-base font-semibold tracking-normal">{c.resultTitle}</h2>
-            <span className="eyebrow text-muted-foreground">{t.units.m2} · {t.units.m3}</span>
+            <span className="eyebrow text-muted-foreground">
+              {t.units.m2} · {t.units.m3}
+            </span>
           </div>
           {result ? (
             <div className="space-y-6 p-6">
               <div className="grid gap-3 sm:grid-cols-3">
-                <ResultTile Icon={Square} label={c.area} value={`${formatNumber(result.area)} ${t.units.m2}`} highlight />
-                <ResultTile label={c.perimeter} value={`${formatNumber(result.perimeter)} ${t.units.m}`} />
+                <ResultTile
+                  Icon={Square}
+                  label={c.area}
+                  value={`${formatNumber(result.area)} ${t.units.m2}`}
+                  highlight
+                />
+                <ResultTile
+                  label={c.perimeter}
+                  value={`${formatNumber(result.perimeter)} ${t.units.m}`}
+                />
                 <ResultTile
                   Icon={Box}
                   label={c.volume}
-                  value={result.volume !== undefined ? `${formatNumber(result.volume)} ${t.units.m3}` : "—"}
+                  value={
+                    result.volume !== undefined
+                      ? `${formatNumber(result.volume)} ${t.units.m3}`
+                      : "—"
+                  }
                   hint={result.volume === undefined ? c.volumeHint : undefined}
                 />
               </div>
               <div className="rounded-xl bg-muted p-4">
                 <p className="eyebrow mb-2 text-muted-foreground">{c.formula}</p>
                 <div className="space-y-1 font-mono text-sm text-foreground">
-                  <p>S = {m(result.l, result.unit)} × {m(result.w, result.unit)} = {formatNumber(result.area)} м²</p>
-                  <p>P = 2 × ({m(result.l, result.unit)} + {m(result.w, result.unit)}) = {formatNumber(result.perimeter)} м</p>
+                  <p>
+                    S = {m(result.l, result.unit)} × {m(result.w, result.unit)} ={" "}
+                    {formatNumber(result.area)} м²
+                  </p>
+                  <p>
+                    P = 2 × ({m(result.l, result.unit)} + {m(result.w, result.unit)}) ={" "}
+                    {formatNumber(result.perimeter)} м
+                  </p>
                   {result.volume !== undefined && result.h !== undefined && (
-                    <p>V = {formatNumber(result.area)} м² × {m(result.h, result.unit)} = {formatNumber(result.volume)} м³</p>
+                    <p>
+                      V = {formatNumber(result.area)} м² × {m(result.h, result.unit)} ={" "}
+                      {formatNumber(result.volume)} м³
+                    </p>
                   )}
                 </div>
               </div>
-              <RoomPreview l={toMeters(result.l, result.unit)} w={toMeters(result.w, result.unit)} label={c.preview} />
+              <RoomPreview
+                l={toMeters(result.l, result.unit)}
+                w={toMeters(result.w, result.unit)}
+                label={c.preview}
+              />
             </div>
           ) : (
             <div className="blueprint-grid flex min-h-[360px] flex-col items-center justify-center p-8 text-center">
@@ -241,13 +298,23 @@ function ResultTile({
 }: {
   label: string;
   value: string;
-  hint?: string;
+  hint?: string | undefined;
   highlight?: boolean;
   Icon?: typeof Square;
 }) {
   return (
-    <div className={cn("rounded-xl border p-4", highlight ? "border-navy bg-navy text-navy-foreground" : "border-border bg-card")}>
-      <p className={cn("flex items-center gap-1.5 text-xs", highlight ? "text-navy-foreground/70" : "text-muted-foreground")}>
+    <div
+      className={cn(
+        "rounded-xl border p-4",
+        highlight ? "border-navy bg-navy text-navy-foreground" : "border-border bg-card",
+      )}
+    >
+      <p
+        className={cn(
+          "flex items-center gap-1.5 text-xs",
+          highlight ? "text-navy-foreground/70" : "text-muted-foreground",
+        )}
+      >
         {Icon && <Icon className="size-3.5" />}
         {label}
       </p>
@@ -269,15 +336,35 @@ function RoomPreview({ l, w, label }: { l: number; w: number; label: string }) {
     <div>
       <p className="eyebrow mb-2 text-muted-foreground">{label}</p>
       <div className="blueprint-grid-fine rounded-xl border border-border bg-card p-2">
-        <svg viewBox="0 0 320 300" className="mx-auto h-auto w-full max-w-sm" role="img" aria-label={label}>
-          <rect x={x} y={y} width={rw} height={rh} className="fill-secondary/70 stroke-navy" strokeWidth="4" />
+        <svg
+          viewBox="0 0 320 300"
+          className="mx-auto h-auto w-full max-w-sm"
+          role="img"
+          aria-label={label}
+        >
+          <rect
+            x={x}
+            y={y}
+            width={rw}
+            height={rh}
+            className="fill-secondary/70 stroke-navy"
+            strokeWidth="4"
+          />
           <g className="stroke-muted-foreground" strokeWidth="1">
-            <path d={`M${x} ${y - 14} H${x + rw} M${x} ${y - 20} V${y - 8} M${x + rw} ${y - 20} V${y - 8}`} />
-            <path d={`M${x - 14} ${y} V${y + rh} M${x - 20} ${y} H${x - 8} M${x - 20} ${y + rh} H${x - 8}`} />
+            <path
+              d={`M${x} ${y - 14} H${x + rw} M${x} ${y - 20} V${y - 8} M${x + rw} ${y - 20} V${y - 8}`}
+            />
+            <path
+              d={`M${x - 14} ${y} V${y + rh} M${x - 20} ${y} H${x - 8} M${x - 20} ${y + rh} H${x - 8}`}
+            />
           </g>
           <g className="fill-foreground font-mono" fontSize="11" textAnchor="middle">
-            <text x={x + rw / 2} y={y - 20}>{formatNumber(l)} м</text>
-            <text x={x - 22} y={y + rh / 2} transform={`rotate(-90 ${x - 22} ${y + rh / 2})`}>{formatNumber(w)} м</text>
+            <text x={x + rw / 2} y={y - 20}>
+              {formatNumber(l)} м
+            </text>
+            <text x={x - 22} y={y + rh / 2} transform={`rotate(-90 ${x - 22} ${y + rh / 2})`}>
+              {formatNumber(w)} м
+            </text>
             <text x={x + rw / 2} y={y + rh / 2 + 4} className="fill-navy" fontSize="13">
               {formatNumber(l * w)} м²
             </text>

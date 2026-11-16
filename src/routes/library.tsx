@@ -1,5 +1,16 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Armchair, BedDouble, Building2, DoorOpen, Footprints, Info, Search, SearchX, Utensils, X } from "lucide-react";
+import {
+  Armchair,
+  BedDouble,
+  Building2,
+  DoorOpen,
+  Footprints,
+  Info,
+  Search,
+  SearchX,
+  Utensils,
+  X,
+} from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 
 import { EntryCard } from "@/components/site/EntryCard";
@@ -25,7 +36,7 @@ interface LibrarySearch {
 
 export const Route = createFileRoute("/library")({
   validateSearch: (search: Record<string, unknown>): LibrarySearch =>
-    isCategoryId(search.category) ? { category: search.category } : {},
+    isCategoryId(search["category"]) ? { category: search["category"] } : {},
   head: () => ({
     meta: [
       { title: "Справочник архитектурных размеров — PlotWise AI" },
@@ -55,7 +66,15 @@ const CATEGORY_ICONS: Record<CategoryId, typeof BedDouble> = {
   public: Building2,
 };
 
-function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
+function Chip({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
   return (
     <button
       type="button"
@@ -83,12 +102,21 @@ function LibraryPage() {
   const [status, setStatus] = useState<RefStatus | "all">("all");
 
   const setCategory = (next: CategoryId | "all") =>
-    navigate({ search: next === "all" ? {} : { category: next }, replace: true, resetScroll: false });
+    navigate({
+      search: next === "all" ? {} : { category: next },
+      replace: true,
+      resetScroll: false,
+    });
 
-  const results = useMemo(() => filterEntries(ENTRIES, { query, category, status }), [query, category, status]);
+  const results = useMemo(
+    () => filterEntries(ENTRIES, { query, category, status }),
+    [query, category, status],
+  );
   const countsByCategory = useMemo(() => {
     const base = filterEntries(ENTRIES, { query, status });
-    return Object.fromEntries(CATEGORIES.map((c) => [c.id, base.filter((e) => e.category === c.id).length]));
+    return Object.fromEntries(
+      CATEGORIES.map((c) => [c.id, base.filter((e) => e.category === c.id).length]),
+    );
   }, [query, status]);
   const totalForChips = Object.values(countsByCategory).reduce((a, b) => a + b, 0);
 
@@ -150,7 +178,9 @@ function LibraryPage() {
                 aria-pressed={status === s}
                 className={cn(
                   "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
-                  status === s ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground",
+                  status === s
+                    ? "bg-secondary text-foreground"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {s === "all" ? l.allStatuses : t.status[s]}
@@ -163,7 +193,8 @@ function LibraryPage() {
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">
-            {l.results}: <span className="font-mono font-medium text-foreground">{results.length}</span>
+            {l.results}:{" "}
+            <span className="font-mono font-medium text-foreground">{results.length}</span>
           </p>
           <p className="flex max-w-2xl items-start gap-2 text-xs leading-relaxed text-muted-foreground">
             <Info className="mt-0.5 size-3.5 shrink-0 text-caution-foreground" />
@@ -193,7 +224,9 @@ function LibraryPage() {
                       <Icon className="size-5" />
                     </span>
                     <div className="flex-1">
-                      <h2 id={`cat-${c.id}`} className="text-lg font-medium text-foreground">{c.name[lang]}</h2>
+                      <h2 id={`cat-${c.id}`} className="text-lg font-medium text-foreground">
+                        {c.name[lang]}
+                      </h2>
                       <p className="text-sm text-muted-foreground">{c.description[lang]}</p>
                     </div>
                     <span className="font-mono text-xs text-muted-foreground">

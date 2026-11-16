@@ -160,8 +160,15 @@
 
 @utility blueprint-grid-dark {
   background-image:
-    linear-gradient(color-mix(in oklab, var(--navy-foreground) 7%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in oklab, var(--navy-foreground) 7%, transparent) 1px, transparent 1px);
+    linear-gradient(
+      color-mix(in oklab, var(--navy-foreground) 7%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--navy-foreground) 7%, transparent) 1px,
+      transparent 1px
+    );
   background-size: 32px 32px;
 }
 

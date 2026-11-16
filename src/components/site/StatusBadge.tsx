@@ -6,9 +6,15 @@ import { cn } from "@/lib/utils";
 
 const STYLE: Record<RefStatus, { className: string; Icon: typeof Ruler }> = {
   verified: { className: "bg-primary text-primary-foreground border-primary", Icon: BadgeCheck },
-  "normative-check": { className: "bg-caution text-caution-foreground border-caution-foreground/20", Icon: AlertTriangle },
+  "normative-check": {
+    className: "bg-caution text-caution-foreground border-caution-foreground/20",
+    Icon: AlertTriangle,
+  },
   typical: { className: "bg-secondary text-secondary-foreground border-primary/15", Icon: Ruler },
-  illustrative: { className: "bg-card text-muted-foreground border-dashed border-muted-foreground/40", Icon: PenLine },
+  illustrative: {
+    className: "bg-card text-muted-foreground border-dashed border-muted-foreground/40",
+    Icon: PenLine,
+  },
 };
 
 export function StatusBadge({ status, className }: { status: RefStatus; className?: string }) {

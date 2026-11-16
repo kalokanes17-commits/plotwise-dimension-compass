@@ -16,16 +16,43 @@ export function SiteFooter() {
         <div>
           <p className="eyebrow mb-4 text-muted-foreground">{t.footer.product}</p>
           <ul className="grid grid-cols-2 gap-2 text-sm">
-            <li><Link to="/" className="text-foreground/80 transition-colors hover:text-primary">{t.nav.home}</Link></li>
-            <li><Link to="/assistant" className="text-foreground/80 transition-colors hover:text-primary">{t.nav.assistant}</Link></li>
-            <li><Link to="/library" className="text-foreground/80 transition-colors hover:text-primary">{t.nav.library}</Link></li>
-            <li><Link to="/calculator" className="text-foreground/80 transition-colors hover:text-primary">{t.nav.calculator}</Link></li>
+            <li>
+              <Link to="/" className="text-foreground/80 transition-colors hover:text-primary">
+                {t.nav.home}
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/assistant"
+                className="text-foreground/80 transition-colors hover:text-primary"
+              >
+                {t.nav.assistant}
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/library"
+                className="text-foreground/80 transition-colors hover:text-primary"
+              >
+                {t.nav.library}
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/calculator"
+                className="text-foreground/80 transition-colors hover:text-primary"
+              >
+                {t.nav.calculator}
+              </Link>
+            </li>
           </ul>
         </div>
       </div>
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-5 font-mono text-xs text-muted-foreground sm:px-6 lg:px-8">
-          <span>© {new Date().getFullYear()} PlotWise AI. {t.footer.rights}</span>
+          <span>
+            © {new Date().getFullYear()} PlotWise AI. {t.footer.rights}
+          </span>
           <span>RU · KZ</span>
         </div>
       </div>

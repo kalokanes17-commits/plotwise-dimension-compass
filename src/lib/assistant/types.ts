@@ -6,7 +6,7 @@ export type AssistantMode = "demo" | "live";
 /** A citation the reply relies on. `verified: false` must be shown as "needs verification". */
 export interface ReplySource {
   document: string;
-  clause?: string;
+  clause?: string | undefined;
   verified: boolean;
 }
 
@@ -15,16 +15,16 @@ export interface AssistantReply {
   mode: AssistantMode;
   lang: Lang;
   title: string;
-  intro?: string;
-  results?: { label: string; value: string; formula?: string }[];
-  steps?: string[];
-  entries?: DimensionEntry[];
-  considerations?: string[];
-  clarify?: string[];
-  sources?: ReplySource[];
-  notices?: { tone: "info" | "caution"; text: string }[];
-  links?: ("library" | "calculator")[];
-  libraryCategory?: DimensionEntry["category"];
+  intro?: string | undefined;
+  results?: { label: string; value: string; formula?: string | undefined }[] | undefined;
+  steps?: string[] | undefined;
+  entries?: DimensionEntry[] | undefined;
+  considerations?: string[] | undefined;
+  clarify?: string[] | undefined;
+  sources?: ReplySource[] | undefined;
+  notices?: { tone: "info" | "caution"; text: string }[] | undefined;
+  links?: ("library" | "calculator")[] | undefined;
+  libraryCategory?: DimensionEntry["category"] | undefined;
 }
 
 export type ChatMessage =
@@ -36,7 +36,7 @@ export interface AssistantRequest {
   messages: ChatMessage[];
   /** Language the reply must be written in (the interface language). */
   lang: Lang;
-  signal?: AbortSignal;
+  signal?: AbortSignal | undefined;
 }
 
 /**

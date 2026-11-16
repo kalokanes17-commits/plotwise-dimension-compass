@@ -11,12 +11,7 @@ export type RefStatus = "verified" | "normative-check" | "typical" | "illustrati
 export const STATUSES: RefStatus[] = ["verified", "normative-check", "typical", "illustrative"];
 
 export type CategoryId =
-  | "living"
-  | "kitchen-bath"
-  | "doors-windows"
-  | "stairs-corridors"
-  | "furniture"
-  | "public";
+  "living" | "kitchen-bath" | "doors-windows" | "stairs-corridors" | "furniture" | "public";
 
 export type Unit = "m" | "cm" | "m2" | "ratio";
 
@@ -65,12 +60,18 @@ export const CATEGORIES: Category[] = [
   {
     id: "stairs-corridors",
     name: { ru: "Лестницы и коридоры", kz: "Баспалдақтар мен дәліздер" },
-    description: { ru: "Ступени, марши, поручни и проходы", kz: "Сатылар, марштар, тұтқалар және өткелдер" },
+    description: {
+      ru: "Ступени, марши, поручни и проходы",
+      kz: "Сатылар, марштар, тұтқалар және өткелдер",
+    },
   },
   {
     id: "furniture",
     name: { ru: "Мебель и эргономика", kz: "Жиһаз және эргономика" },
-    description: { ru: "Размеры мебели и зоны использования", kz: "Жиһаз өлшемдері және пайдалану аймақтары" },
+    description: {
+      ru: "Размеры мебели и зоны использования",
+      kz: "Жиһаз өлшемдері және пайдалану аймақтары",
+    },
   },
   {
     id: "public",
@@ -247,7 +248,10 @@ export const ENTRIES: DimensionEntry[] = [
   {
     id: "work-triangle",
     category: "kitchen-bath",
-    name: { ru: "Сумма сторон рабочего треугольника", kz: "Жұмыс үшбұрышы қабырғаларының қосындысы" },
+    name: {
+      ru: "Сумма сторон рабочего треугольника",
+      kz: "Жұмыс үшбұрышы қабырғаларының қосындысы",
+    },
     value: "4–7",
     unit: "m",
     note: {
@@ -360,7 +364,10 @@ export const ENTRIES: DimensionEntry[] = [
   {
     id: "door-entrance",
     category: "doors-windows",
-    name: { ru: "Входная дверь в квартиру — ширина полотна", kz: "Пәтердің кіреберіс есігі — жарма ені" },
+    name: {
+      ru: "Входная дверь в квартиру — ширина полотна",
+      kz: "Пәтердің кіреберіс есігі — жарма ені",
+    },
     value: "90",
     unit: "cm",
     note: {
@@ -490,7 +497,10 @@ export const ENTRIES: DimensionEntry[] = [
   {
     id: "stair-width",
     category: "stairs-corridors",
-    name: { ru: "Ширина марша внутриквартирной лестницы", kz: "Пәтерішілік баспалдақ маршының ені" },
+    name: {
+      ru: "Ширина марша внутриквартирной лестницы",
+      kz: "Пәтерішілік баспалдақ маршының ені",
+    },
     value: "90–100",
     unit: "cm",
     note: {
