@@ -1,9 +1,15 @@
 # PlotWise AI roadmap
 
-- [x] Design system, RU/KZ language switcher with memory
-- [x] Home page, Dimensions Library, Calculator
-- [x] AI Assistant page (chat, input, send, new chat, suggestions, demo mode label)
-- [x] Fix "Жобалауды бастау" 404 — button and menu must open existing pages
-- [x] Add back-to-home button on the Assistant page
-- [x] Test navigation on desktop and mobile
-- [x] Fix blank-screen preview error (duplicate React after mid-session re-optimize)
+## Done
+- [x] Design system, RU/KZ switcher, home, library, calculator, demo assistant
+- [x] Fixed Start Designing navigation, back-to-home, blank-screen preview error
+
+## Upgrade (Kazakhstan focus)
+- [ ] Lovable Cloud: regulatory documents + clauses tables, admin roles, document storage
+- [ ] Research official KZ sources (adilet.zan.kz, egfntd.kz, gov.kz) for seed clauses
+- [ ] AI Architect: real AI with calculation tools, regulation search, library search, structured answers, sources, safety notes
+- [ ] Kazakhstan Standards page (6 categories, full record fields, statuses)
+- [ ] Smart calculator: area, volume, perimeter, unit conversion m/cm/mm with steps
+- [ ] Dimensions library: 10 categories, A/B/C grouping
+- [ ] Sign-in + admin page to add/update documents and clauses, upload files, set status, verification date
+- [ ] Navigation + RU/KZ on all new pages; test desktop + mobile

@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { calculateArea, calculatePerimeter, calculateVolume, parseMeasurement } from "./calc";
+import {
+  calculateArea,
+  calculatePerimeter,
+  calculateVolume,
+  convertLength,
+  parseMeasurement,
+  runCalculation,
+} from "./calc";
 
 describe("calculator", () => {
   it("area = length × width in meters", () => {
@@ -9,11 +16,25 @@ describe("calculator", () => {
   it("converts centimeters to square meters", () => {
     expect(calculateArea(500, 400, "cm")).toBe(20);
   });
+  it("converts millimeters to square meters", () => {
+    expect(calculateArea(5000, 4000, "mm")).toBeCloseTo(20, 10);
+  });
   it("volume = length × width × height", () => {
     expect(calculateVolume(5, 4, 2.7)).toBeCloseTo(54, 10);
   });
   it("perimeter = 2 × (length + width)", () => {
     expect(calculatePerimeter(5, 4)).toBe(18);
+  });
+  it("converts between m, cm and mm", () => {
+    expect(convertLength(2.7, "m", "mm")).toBe(2700);
+    expect(convertLength(90, "cm", "m")).toBe(0.9);
+    expect(convertLength(1200, "mm", "cm")).toBe(120);
+  });
+  it("shows calculation steps and final answer", () => {
+    const r = runCalculation("volume", { length: 500, width: 400, height: 270 }, "cm");
+    expect(r.answer).toBe("54 м³");
+    expect(r.formula).toBe("V = a × b × h");
+    expect(r.steps.length).toBeGreaterThan(2);
   });
   it("accepts comma decimals", () => {
     expect(parseMeasurement("2,5")).toEqual({ ok: true, value: 2.5 });
@@ -28,5 +49,6 @@ describe("calculator", () => {
   it("rejects dimensions above 10 000 m", () => {
     expect(parseMeasurement("10001")).toEqual({ ok: false, error: "tooLarge" });
     expect(parseMeasurement("1000001", "cm")).toEqual({ ok: false, error: "tooLarge" });
+    expect(parseMeasurement("10000001", "mm")).toEqual({ ok: false, error: "tooLarge" });
   });
 });

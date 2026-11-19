@@ -11,7 +11,26 @@ export type RefStatus = "verified" | "normative-check" | "typical" | "illustrati
 export const STATUSES: RefStatus[] = ["verified", "normative-check", "typical", "illustrative"];
 
 export type CategoryId =
-  "living" | "kitchen-bath" | "doors-windows" | "stairs-corridors" | "furniture" | "public";
+  | "bedrooms"
+  | "living-rooms"
+  | "kitchens"
+  | "bathrooms"
+  | "doors"
+  | "windows"
+  | "stairs"
+  | "corridors"
+  | "furniture"
+  | "public";
+
+/**
+ * Library groups: A = regulatory (verified or still needing verification),
+ * B = recommended dimensions, C = illustrative examples.
+ */
+export type EntryGroup = "A" | "B" | "C";
+export function groupOf(status: RefStatus): EntryGroup {
+  if (status === "verified" || status === "normative-check") return "A";
+  return status === "typical" ? "B" : "C";
+}
 
 export type Unit = "m" | "cm" | "m2" | "ratio";
 
@@ -37,49 +56,54 @@ export interface DimensionEntry {
 
 export const CATEGORIES: Category[] = [
   {
-    id: "living",
-    name: { ru: "Спальни и гостиные", kz: "Жатын және қонақ бөлмелер" },
-    description: {
-      ru: "Площади, ширина и высота жилых комнат",
-      kz: "Тұрғын бөлмелердің ауданы, ені және биіктігі",
-    },
+    id: "bedrooms",
+    name: { ru: "Спальни", kz: "Жатын бөлмелер" },
+    description: { ru: "Площади и ширина спален", kz: "Жатын бөлмелердің ауданы мен ені" },
   },
   {
-    id: "kitchen-bath",
-    name: { ru: "Кухни и санузлы", kz: "Ас үйлер мен санторап бөлмелері" },
-    description: {
-      ru: "Рабочие зоны, оборудование и проходы",
-      kz: "Жұмыс аймақтары, жабдықтар және өткелдер",
-    },
+    id: "living-rooms",
+    name: { ru: "Гостиные", kz: "Қонақ бөлмелер" },
+    description: { ru: "Гостиные и высота жилых помещений", kz: "Қонақ бөлмелер және тұрғын бөлмелер биіктігі" },
   },
   {
-    id: "doors-windows",
-    name: { ru: "Двери и окна", kz: "Есіктер мен терезелер" },
-    description: { ru: "Проёмы, полотна и подоконники", kz: "Ойықтар, жармалар және терезе алды" },
+    id: "kitchens",
+    name: { ru: "Кухни", kz: "Ас үйлер" },
+    description: { ru: "Рабочие зоны, оборудование и проходы", kz: "Жұмыс аймақтары, жабдықтар және өткелдер" },
   },
   {
-    id: "stairs-corridors",
-    name: { ru: "Лестницы и коридоры", kz: "Баспалдақтар мен дәліздер" },
-    description: {
-      ru: "Ступени, марши, поручни и проходы",
-      kz: "Сатылар, марштар, тұтқалар және өткелдер",
-    },
+    id: "bathrooms",
+    name: { ru: "Санузлы", kz: "Санторап бөлмелері" },
+    description: { ru: "Сантехника и свободные зоны", kz: "Сантехника және бос аймақтар" },
+  },
+  {
+    id: "doors",
+    name: { ru: "Двери", kz: "Есіктер" },
+    description: { ru: "Полотна и проёмы", kz: "Жармалар мен ойықтар" },
+  },
+  {
+    id: "windows",
+    name: { ru: "Окна", kz: "Терезелер" },
+    description: { ru: "Подоконники и естественное освещение", kz: "Терезе алды және табиғи жарықтандыру" },
+  },
+  {
+    id: "stairs",
+    name: { ru: "Лестницы", kz: "Баспалдақтар" },
+    description: { ru: "Ступени, марши и поручни", kz: "Сатылар, марштар және тұтқалар" },
+  },
+  {
+    id: "corridors",
+    name: { ru: "Коридоры", kz: "Дәліздер" },
+    description: { ru: "Ширина проходов", kz: "Өткелдер ені" },
   },
   {
     id: "furniture",
     name: { ru: "Мебель и эргономика", kz: "Жиһаз және эргономика" },
-    description: {
-      ru: "Размеры мебели и зоны использования",
-      kz: "Жиһаз өлшемдері және пайдалану аймақтары",
-    },
+    description: { ru: "Размеры мебели и зоны использования", kz: "Жиһаз өлшемдері және пайдалану аймақтары" },
   },
   {
     id: "public",
-    name: { ru: "Общественные здания", kz: "Қоғамдық ғимараттар" },
-    description: {
-      ru: "Доступность, учебные и офисные помещения",
-      kz: "Қолжетімділік, оқу және кеңсе бөлмелері",
-    },
+    name: { ru: "Общественные пространства", kz: "Қоғамдық кеңістіктер" },
+    description: { ru: "Доступность, учебные и офисные помещения", kz: "Қолжетімділік, оқу және кеңсе бөлмелері" },
   },
 ];
 
@@ -120,7 +144,7 @@ export const ENTRIES: DimensionEntry[] = [
   // Bedrooms & living rooms
   {
     id: "bedroom-double",
-    category: "living",
+    category: "bedrooms",
     name: { ru: "Спальня на двоих — площадь", kz: "Екі адамдық жатын бөлме — аудан" },
     value: "12–16",
     unit: "m2",
@@ -134,7 +158,7 @@ export const ENTRIES: DimensionEntry[] = [
   },
   {
     id: "bedroom-single",
-    category: "living",
+    category: "bedrooms",
     name: { ru: "Спальня на одного — площадь", kz: "Бір адамдық жатын бөлме — аудан" },
     value: "8–10",
     unit: "m2",
@@ -148,7 +172,7 @@ export const ENTRIES: DimensionEntry[] = [
   },
   {
     id: "bedroom-width",
-    category: "living",
+    category: "bedrooms",
     name: { ru: "Ширина спальни", kz: "Жатын бөлменің ені" },
     value: "2,8–3,6",
     unit: "m",
@@ -162,7 +186,7 @@ export const ENTRIES: DimensionEntry[] = [
   },
   {
     id: "living-area",
-    category: "living",
+    category: "living-rooms",
     name: { ru: "Гостиная — площадь", kz: "Қонақ бөлме — аудан" },
     value: "16–25",
     unit: "m2",
@@ -176,7 +200,7 @@ export const ENTRIES: DimensionEntry[] = [
   },
   {
     id: "ceiling-height",
-    category: "living",
+    category: "living-rooms",
     name: { ru: "Высота потолка жилых комнат", kz: "Тұрғын бөлмелердің төбе биіктігі" },
     value: "2,5–2,7",
     unit: "m",
@@ -190,7 +214,7 @@ export const ENTRIES: DimensionEntry[] = [
   },
   {
     id: "tv-distance",
-    category: "living",
+    category: "living-rooms",
     name: { ru: "Расстояние от дивана до ТВ", kz: "Диваннан теледидарға дейінгі қашықтық" },
     value: "2,0–3,0",
     unit: "m",
@@ -205,7 +229,7 @@ export const ENTRIES: DimensionEntry[] = [
   // Kitchens & bathrooms
   {
     id: "counter-height",
-    category: "kitchen-bath",
+    category: "kitchens",
     name: { ru: "Высота рабочей столешницы", kz: "Жұмыс үстелі бетінің биіктігі" },
     value: "85–90",
     unit: "cm",
@@ -219,7 +243,7 @@ export const ENTRIES: DimensionEntry[] = [
   },
   {
     id: "counter-depth",
-    category: "kitchen-bath",
+    category: "kitchens",
     name: { ru: "Глубина столешницы", kz: "Үстел бетінің тереңдігі" },
     value: "60",
     unit: "cm",
@@ -233,7 +257,7 @@ export const ENTRIES: DimensionEntry[] = [
   },
   {
     id: "kitchen-aisle",
-    category: "kitchen-bath",
+    category: "kitchens",
     name: { ru: "Проход между рядами кухни", kz: "Ас үй қатарлары арасындағы өткел" },
     value: "100–120",
     unit: "cm",
@@ -247,7 +271,7 @@ export const ENTRIES: DimensionEntry[] = [
   },
   {
     id: "work-triangle",
-    category: "kitchen-bath",
+    category: "kitchens",
     name: {
       ru: "Сумма сторон рабочего треугольника",
       kz: "Жұмыс үшбұрышы қабырғаларының қосындысы",
@@ -264,7 +288,7 @@ export const ENTRIES: DimensionEntry[] = [
   },
   {
     id: "kitchen-area",
-    category: "kitchen-bath",
+    category: "kitchens",
     name: { ru: "Площадь кухни в квартире", kz: "Пәтердегі ас үй ауданы" },
     value: "8–12",
     unit: "m2",
@@ -278,7 +302,7 @@ export const ENTRIES: DimensionEntry[] = [
   },
   {
     id: "wc-front",
-    category: "kitchen-bath",
+    category: "bathrooms",
     name: { ru: "Свободная зона перед унитазом", kz: "Унитаз алдындағы бос аймақ" },
     value: "≥ 60",
     unit: "cm",
@@ -292,7 +316,7 @@ export const ENTRIES: DimensionEntry[] = [
   },
   {
     id: "basin-height",
-    category: "kitchen-bath",
+    category: "bathrooms",
     name: { ru: "Высота умывальника", kz: "Қолжуғыштың биіктігі" },
     value: "80–85",
     unit: "cm",
@@ -306,7 +330,7 @@ export const ENTRIES: DimensionEntry[] = [
   },
   {
     id: "shower-tray",
-    category: "kitchen-bath",
+    category: "bathrooms",
     name: { ru: "Душевой поддон", kz: "Душ табаны" },
     value: "80×80 – 90×90",
     unit: "cm",
@@ -320,7 +344,7 @@ export const ENTRIES: DimensionEntry[] = [
   },
   {
     id: "bath-combined",
-    category: "kitchen-bath",
+    category: "bathrooms",
     name: { ru: "Совмещённый санузел — площадь", kz: "Біріктірілген санторап — аудан" },
     value: "3,5–5",
     unit: "m2",
@@ -335,7 +359,7 @@ export const ENTRIES: DimensionEntry[] = [
   // Doors & windows
   {
     id: "door-interior",
-    category: "doors-windows",
+    category: "doors",
     name: { ru: "Межкомнатная дверь — ширина полотна", kz: "Бөлме аралық есік — жарма ені" },
     value: "70–80",
     unit: "cm",
@@ -349,7 +373,7 @@ export const ENTRIES: DimensionEntry[] = [
   },
   {
     id: "door-bath",
-    category: "doors-windows",
+    category: "doors",
     name: { ru: "Дверь в санузел — ширина полотна", kz: "Санторап есігі — жарма ені" },
     value: "60–70",
     unit: "cm",
@@ -363,7 +387,7 @@ export const ENTRIES: DimensionEntry[] = [
   },
   {
     id: "door-entrance",
-    category: "doors-windows",
+    category: "doors",
     name: {
       ru: "Входная дверь в квартиру — ширина полотна",
       kz: "Пәтердің кіреберіс есігі — жарма ені",
@@ -380,7 +404,7 @@ export const ENTRIES: DimensionEntry[] = [
   },
   {
     id: "door-height",
-    category: "doors-windows",
+    category: "doors",
     name: { ru: "Высота дверного полотна", kz: "Есік жармасының биіктігі" },
     value: "200–210",
     unit: "cm",
@@ -394,7 +418,7 @@ export const ENTRIES: DimensionEntry[] = [
   },
   {
     id: "door-accessible",
-    category: "doors-windows",
+    category: "doors",
     name: {
       ru: "Ширина проёма для маломобильных посетителей",
       kz: "Мүмкіндігі шектеулі адамдарға арналған ойық ені",
@@ -411,7 +435,7 @@ export const ENTRIES: DimensionEntry[] = [
   },
   {
     id: "sill-height",
-    category: "doors-windows",
+    category: "windows",
     name: { ru: "Высота подоконника", kz: "Терезе алдының биіктігі" },
     value: "80–90",
     unit: "cm",
@@ -425,7 +449,7 @@ export const ENTRIES: DimensionEntry[] = [
   },
   {
     id: "window-ratio",
-    category: "doors-windows",
+    category: "windows",
     name: { ru: "Площадь окон к площади пола", kz: "Терезе ауданының еден ауданына қатынасы" },
     value: "≈ 1:8",
     unit: "ratio",
@@ -439,7 +463,7 @@ export const ENTRIES: DimensionEntry[] = [
   },
   {
     id: "window-head",
-    category: "doors-windows",
+    category: "windows",
     name: { ru: "Верх окна от уровня пола", kz: "Терезенің жоғарғы шеті еденнен" },
     value: "2,1–2,3",
     unit: "m",
@@ -454,7 +478,7 @@ export const ENTRIES: DimensionEntry[] = [
   // Stairs & corridors
   {
     id: "riser",
-    category: "stairs-corridors",
+    category: "stairs",
     name: { ru: "Высота ступени (подступенок)", kz: "Саты биіктігі" },
     value: "15–18",
     unit: "cm",
@@ -468,7 +492,7 @@ export const ENTRIES: DimensionEntry[] = [
   },
   {
     id: "tread",
-    category: "stairs-corridors",
+    category: "stairs",
     name: { ru: "Глубина проступи", kz: "Басқыш тереңдігі" },
     value: "28–30",
     unit: "cm",
@@ -482,7 +506,7 @@ export const ENTRIES: DimensionEntry[] = [
   },
   {
     id: "step-formula",
-    category: "stairs-corridors",
+    category: "stairs",
     name: { ru: "Формула удобного шага 2h + b", kz: "Ыңғайлы қадам формуласы 2h + b" },
     value: "60–64",
     unit: "cm",
@@ -496,7 +520,7 @@ export const ENTRIES: DimensionEntry[] = [
   },
   {
     id: "stair-width",
-    category: "stairs-corridors",
+    category: "stairs",
     name: {
       ru: "Ширина марша внутриквартирной лестницы",
       kz: "Пәтерішілік баспалдақ маршының ені",
@@ -513,7 +537,7 @@ export const ENTRIES: DimensionEntry[] = [
   },
   {
     id: "handrail",
-    category: "stairs-corridors",
+    category: "stairs",
     name: { ru: "Высота поручня лестницы", kz: "Баспалдақ тұтқасының биіктігі" },
     value: "90",
     unit: "cm",
@@ -527,7 +551,7 @@ export const ENTRIES: DimensionEntry[] = [
   },
   {
     id: "headroom",
-    category: "stairs-corridors",
+    category: "stairs",
     name: { ru: "Высота прохода над лестницей", kz: "Баспалдақ үстіндегі өту биіктігі" },
     value: "≥ 2,0",
     unit: "m",
@@ -541,7 +565,7 @@ export const ENTRIES: DimensionEntry[] = [
   },
   {
     id: "corridor-apartment",
-    category: "stairs-corridors",
+    category: "corridors",
     name: { ru: "Ширина коридора в квартире", kz: "Пәтердегі дәліздің ені" },
     value: "1,0–1,2",
     unit: "m",
@@ -555,7 +579,7 @@ export const ENTRIES: DimensionEntry[] = [
   },
   {
     id: "corridor-public",
-    category: "stairs-corridors",
+    category: "corridors",
     name: { ru: "Ширина коридора общественного здания", kz: "Қоғамдық ғимарат дәлізінің ені" },
     value: "1,2–1,8",
     unit: "m",
