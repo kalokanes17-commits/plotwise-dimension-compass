@@ -13,3 +13,4 @@
 - [ ] Dimensions library: 10 categories, A/B/C grouping
 - [ ] Sign-in + admin page to add/update documents and clauses, upload files, set status, verification date
 - [ ] Navigation + RU/KZ on all new pages; test desktop + mobile
+- [ ] Report: AI status, model id, system prompt, library usage, feature status (RU)
