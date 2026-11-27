@@ -36,3 +36,5 @@ use the editor.
 - The demo provider answers only from `src/data/dimensions.ts` and deterministic math and must stay labeled demo — no fabricated AI answers.
 - Reference entries carry a `status`; only values confirmed by a document and clause may use `verified` — prevents presenting unverified values as legal requirements.
 - Calculator math and input validation live in `src/lib/calc.ts` with tests in `src/lib/calc.test.ts`.
+- Own-key Gemini runs through a public, validated server function with server-selected library context and streamed Google output consumed into the existing reply contract; this keeps secrets and reference authority off the browser.
+- The assistant connection badge changes to live only after a successful Gemini reply in the current page session; this avoids claiming an unverified connection works.

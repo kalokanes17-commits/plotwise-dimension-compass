@@ -1,12 +1,11 @@
-import { demoProvider } from "./demo-provider";
+import { liveProvider } from "./live-provider";
 import type { AssistantProvider } from "./types";
 
 /**
- * Single switch point for the assistant backend. Replace the demo provider with a
- * live provider (server function → Lovable AI Gateway + verified knowledge base) here.
+ * Single switch point for the assistant backend. Gemini calls remain server-side.
  */
 export function getAssistantProvider(): AssistantProvider {
-  return demoProvider;
+  return liveProvider;
 }
 
 export type * from "./types";

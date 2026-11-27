@@ -1,0 +1,34 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { requestGemini } from "./gemini.server";
+import { GEMINI_MODEL, GEMINI_SYSTEM_PROMPT } from "./gemini-context";
+
+afterEach(() => vi.unstubAllGlobals());
+describe("Gemini server boundary", () => {
+  it("sends history, exact prompt and trusted library statuses without promoting sources", async () => {
+    const output = { title: "Размеры спальни", intro: "Рекомендация", lang: "ru", steps: [], considerations: [], clarify: [], entryIds: ["bedroom-double", "made-up"] };
+    const fetchMock = vi.fn().mockResolvedValue(new Response(`data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(output) }] }, finishReason: "STOP" }] })}\n\n`));
+    vi.stubGlobal("fetch", fetchMock);
+    const result = await requestGemini("test-only", [{ id: "1", role: "user", text: "Размеры спальни" }], "ru");
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.reply.mode).toBe("live");
+      expect(result.reply.entries?.map((entry) => entry.id)).toEqual(["bedroom-double"]);
+      expect(result.reply.sources?.[0]?.verified).toBe(false);
+    }
+    const call = fetchMock.mock.calls[0];
+    if (!call) throw new Error("No API call");
+    expect(call[0]).toContain(`${GEMINI_MODEL}:streamGenerateContent`);
+    const body = JSON.parse(call[1].body);
+    expect(body.systemInstruction.parts[0].text).toBe(GEMINI_SYSTEM_PROMPT);
+    expect(body.contents.at(-1).role).toBe("user");
+    const context = JSON.parse(body.contents.at(-1).parts[1].text);
+    expect(context.libraryEntries.find((entry: { id: string }) => entry.id === "bedroom-double").status).toBe("typical");
+  });
+  it("reports Google overload and does not automatically replay the request", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response("", { status: 503 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const result = await requestGemini("test-only", [{ id: "1", role: "user", text: "Размеры спальни" }], "ru");
+    expect(result).toEqual({ ok: false, error: "Google Gemini временно перегружен. Ответ не получен; попробуйте отправить вопрос позже." });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
