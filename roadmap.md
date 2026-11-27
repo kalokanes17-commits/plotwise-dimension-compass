@@ -14,3 +14,8 @@
 - [ ] Sign-in + admin page to add/update documents and clauses, upload files, set status, verification date
 - [ ] Navigation + RU/KZ on all new pages; test desktop + mobile
 - [ ] Report: AI status, model id, system prompt, library usage, feature status (RU)
+
+## Current stage: Gemini chat
+- [ ] Server-side Gemini connection using GEMINI_API_KEY
+- [ ] Conversation history, library context, RU/KZ and safe source statuses
+- [ ] Live API verification, chat checks and connection report
