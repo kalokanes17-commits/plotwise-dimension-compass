@@ -8,6 +8,11 @@ describe("Gemini context safety", () => {
   it("uses Russian question language even with Kazakh interface", () => {
     expect(getQuestionLanguage("Какие размеры спальни?", "kz")).toBe("ru");
   });
+  it("retrieves furniture context for the requested Kazakh zoning question", () => {
+    const entries = selectLibraryEntries([{ id: "1", role: "user", text: "Бөлмені жұмыс және демалыс аймақтарына қалай бөлуге болады?" }]);
+    expect(entries.some((entry) => entry.id === "desk-depth")).toBe(true);
+    expect(entries.some((entry) => entry.id === "wc-front")).toBe(false);
+  });
   it("retains library values, source and unverified status", () => {
     const entries = selectLibraryEntries([{ id: "1", role: "user", text: "Размеры спальни" }]);
     const bedroom = entries.find((entry) => entry.id === "bedroom-double");

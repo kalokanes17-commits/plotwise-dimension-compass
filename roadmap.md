@@ -16,6 +16,8 @@
 - [ ] Report: AI status, model id, system prompt, library usage, feature status (RU)
 
 ## Current stage: Gemini chat
-- [ ] Server-side Gemini connection using GEMINI_API_KEY
-- [ ] Conversation history, library context, RU/KZ and safe source statuses
-- [ ] Live API verification, chat checks and connection report
+- [x] Server-side Gemini connection using GEMINI_API_KEY
+- [x] Conversation history, library context, RU/KZ and safe source statuses
+- [ ] Successful full chat reply: blocked by Google's HTTP 503 on full requests; minimal and structured probes return 200
+
+- [x] Focused follow-up: key present; minimal and JSON-schema probes return 200 for gemini-3.8-flash; exact Kazakh question tested twice in live preview, both returned Google 503; no automatic retries or paid account changes

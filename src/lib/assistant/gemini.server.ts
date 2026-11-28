@@ -21,10 +21,12 @@ export async function requestGemini(apiKey: string, messages: ChatMessage[], lan
   const last = contents.at(-1);
   if (!last || last.role !== "user") return { ok: false, error: t.apiErrors.invalid };
   last.parts.push({ text: JSON.stringify({ fallbackLanguage: lang, libraryEntries: entries }) });
+  const timeout = AbortSignal.timeout(90_000);
+  const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
   try {
     const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:streamGenerateContent?alt=sse`, {
       method: "POST", headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
-      ...(signal ? { signal } : {}),
+      signal: requestSignal,
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: GEMINI_SYSTEM_PROMPT }] }, contents,
         generationConfig: { responseMimeType: "application/json", responseJsonSchema: {
@@ -75,6 +77,6 @@ export async function requestGemini(apiKey: string, messages: ChatMessage[], lan
     };
     return { ok: true, reply };
   } catch {
-    return { ok: false, error: signal?.aborted ? t.apiErrors.cancelled : t.apiErrors.unavailable };
+    return { ok: false, error: signal?.aborted ? t.apiErrors.cancelled : timeout.aborted ? t.apiErrors.timeout : t.apiErrors.unavailable };
   }
 }

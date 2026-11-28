@@ -31,4 +31,9 @@ describe("Gemini server boundary", () => {
     expect(result).toEqual({ ok: false, error: "Google Gemini временно перегружен. Ответ не получен; попробуйте отправить вопрос позже." });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+  it("distinguishes a transport failure from a Google overload response", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
+    const result = await requestGemini("test-only", [{ id: "1", role: "user", text: "Размеры спальни" }], "ru");
+    expect(result).toEqual({ ok: false, error: "Не удалось получить ответ от Gemini. Проверьте соединение и попробуйте позже." });
+  });
 });
