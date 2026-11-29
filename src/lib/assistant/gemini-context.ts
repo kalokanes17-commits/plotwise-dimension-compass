@@ -2,7 +2,7 @@ import { ENTRIES, type DimensionEntry } from "@/data/dimensions";
 import type { Lang } from "@/lib/i18n/dictionary";
 import type { ChatMessage } from "./types";
 
-export const GEMINI_MODEL = "gemini-3.8-flash";
+export const GEMINI_MODEL = "gemini-3.5-flash-lite";
 
 export const GEMINI_SYSTEM_PROMPT = `Ты — PlotWise AI, архитектурный помощник для студентов, архитекторов и дизайнеров.
 Отвечай на языке последнего вопроса: русском или казахском, независимо от языка интерфейса. Если язык нельзя определить, используй fallbackLanguage. Поле lang должно соответствовать языку ответа.
