@@ -8,6 +8,13 @@
       "when": 1795104241555,
       "tag": "0000_regulatory_database_and_admin_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796561433058,
+      "tag": "0001_restrict_regulatory_files_read",
+      "breakpoints": true
     }
   ]
 }

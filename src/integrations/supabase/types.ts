@@ -34,6 +34,7 @@ export type Database = {
           verification_status: Database["public"]["Enums"]["verification_status"]
           verified_by: string | null
         }
+        ComputedFields: never
         Insert: {
           applicability_kz?: string | null
           applicability_ru?: string | null
@@ -99,6 +100,7 @@ export type Database = {
           title_ru: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -140,6 +142,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
