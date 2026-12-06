@@ -38,3 +38,5 @@ use the editor.
 - Calculator math and input validation live in `src/lib/calc.ts` with tests in `src/lib/calc.test.ts`.
 - Own-key Gemini runs through a public, validated server function with server-selected library context and streamed Google output consumed into the existing reply contract; this keeps secrets and reference authority off the browser.
 - The assistant connection badge changes to live only after a successful Gemini reply in the current page session; this avoids claiming an unverified connection works.
+
+- Verified textual reference entries use `unit: text`, empty measurement value and `norm` metadata; selection prioritizes exact clauses and citations come only from selected source entries, so AI cannot invent or upgrade reference cards.

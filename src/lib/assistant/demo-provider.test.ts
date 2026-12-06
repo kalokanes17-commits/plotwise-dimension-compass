@@ -31,7 +31,12 @@ describe("demo assistant", () => {
     expect(reply.notices?.some((n) => n.tone === "caution")).toBe(true);
     expect(reply.sources?.every((s) => s.verified === false)).toBe(true);
   });
-  it("library has no entry claiming verified normative status", () => {
-    expect(ENTRIES.filter((e) => e.status === "verified")).toHaveLength(0);
+  it("verified library entries always carry the checked document and clause", () => {
+    const entries = ENTRIES.filter((e) => e.status === "verified");
+    expect(entries).toHaveLength(3);
+    for (const entry of entries) {
+      expect(entry.norm?.document).toBe("СН РК 3.02-01-2023");
+      expect(entry.norm?.clause).toMatch(/^6\.2\.(4|7|11)$/);
+    }
   });
 });

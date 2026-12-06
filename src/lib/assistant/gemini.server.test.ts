@@ -36,4 +36,13 @@ describe("Gemini server boundary", () => {
     const result = await requestGemini("test-only", [{ id: "1", role: "user", text: "Размеры спальни" }], "ru");
     expect(result).toEqual({ ok: false, error: "Не удалось получить ответ от Gemini. Проверьте соединение и попробуйте позже." });
   });
+  it("returns the checked 6.2.11 source from library data, not model-created citations", async () => {
+    const output = { title: "Терезе", intro: "Талап", lang: "kz", steps: [], considerations: [], clarify: [], entryIds: ["sn-2023-6-2-11", "invented-clause"] };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(`data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(output) }] }, finishReason: "STOP" }] })}\n\n`)));
+    const result = await requestGemini("test-only", [{ id: "1", role: "user", text: "6.2.11 тұрғын бөлмедегі терезе" }], "kz");
+    expect(result.ok).toBe(true);
+    if (!result.ok) throw new Error("Expected a reply");
+    expect(result.reply.entries?.map((e) => e.id)).toEqual(["sn-2023-6-2-11"]);
+    expect(result.reply.sources).toEqual([{ document: "СН РК 3.02-01-2023 «Көппәтерлі тұрғын ғимараттар»", clause: "т. 6.2.11", verified: true }]);
+  });
 });

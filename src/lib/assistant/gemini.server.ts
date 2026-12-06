@@ -73,7 +73,11 @@ export async function requestGemini(apiKey: string, messages: ChatMessage[], lan
       steps: output.steps, considerations: output.considerations, clarify: output.clarify,
       entries: used,
       sources: [
-        ...used.filter((entry) => entry.status === "verified" && entry.norm).map((entry) => ({ document: `${entry.norm!.document} «${entry.norm!.title[output.lang]}»`, clause: `${dictionaries[output.lang].norm.clause} ${entry.norm!.clause}`, verified: true })),
+        ...used.flatMap((entry) => {
+          const norm = entry.norm;
+          if (entry.status !== "verified" || !norm) return [];
+          return [{ document: `${norm.document} «${norm.title[output.lang]}»`, clause: `${dictionaries[output.lang].norm.clause} ${norm.clause}`, verified: true }];
+        }),
         ...[...new Set(used.filter((entry) => !(entry.status === "verified" && entry.norm)).map((entry) => entry.source?.[output.lang]).filter((source): source is string => Boolean(source)))].map((document) => ({ document, verified: false })),
       ],
       notices: [{ tone: "caution", text: dictionaries[output.lang].assistant.liveNotice }], links: ["library", "calculator"],

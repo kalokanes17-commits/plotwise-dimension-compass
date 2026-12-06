@@ -2,8 +2,8 @@ import { ENTRIES, type DimensionEntry } from "@/data/dimensions";
 
 const VERIFIED = ENTRIES.filter((entry) => entry.status === "verified" && entry.norm);
 const verifiedRule = VERIFIED.length
-  ? `Подтверждённые пункты в справочнике: ${VERIFIED.map((entry) => `${entry.norm!.document} п. ${entry.norm!.clause}`).join(", ")}. Только эти пункты, если они переданы в libraryEntries, можно называть требованиями: указывай документ, пункт и область применения из поля norm.scope и не распространяй их на здания вне этой области. Если пункт задаёт текстовое требование, не добавляй к нему числовые значения. Для остальных нормативных вопросов прямо сообщи, что требования нужно проверить по действующему официальному документу и применимому пункту.`
-  : "${verifiedRule}";
+  ? `Подтверждённые пункты в справочнике: ${VERIFIED.map((entry) => `${entry.norm?.document} п. ${entry.norm?.clause}`).join(", ")}. Только эти пункты, если они переданы в libraryEntries, можно называть требованиями: указывай документ, пункт и область применения из поля norm.scope и не распространяй их на здания вне этой области. Если пункт задаёт текстовое требование, не добавляй к нему числовые значения. Для остальных нормативных вопросов прямо сообщи, что требования нужно проверить по действующему официальному документу и применимому пункту.`
+  : "В текущем справочнике нет подтверждённых пунктов действующих норм. Для нормативного вопроса прямо сообщи, что требования нужно проверить по действующему официальному документу и применимому пункту.";
 import type { Lang } from "@/lib/i18n/dictionary";
 import type { ChatMessage } from "./types";
 
@@ -35,7 +35,9 @@ export function selectLibraryEntries(messages: ChatMessage[]): DimensionEntry[] 
     const matches = entry.topics.some((topic) => keywords[topic]?.some((word) => question.includes(word)));
     const tokens = question.split(/[^\p{L}]+/u).filter((word) => word.length >= 4);
     const lexical = tokens.some((word) => `${entry.name.ru} ${entry.name.kz} ${entry.note.ru} ${entry.note.kz}`.toLowerCase().includes(word));
-    return sum + (matches ? 10 : lexical ? 1 : 0) * (i === questions.length - 1 ? 10 : 1);
+    const exactClause = entry.norm && question.includes(entry.norm.clause) ? 100 : 0;
+    const workspace = entry.id === "desk-depth" && /жұмыс|үстел|рабоч|стол/.test(question) ? 5 : 0;
+    return sum + (exactClause + workspace + (matches ? 10 : lexical ? 1 : 0)) * (i === questions.length - 1 ? 10 : 1);
   }, 0) })).filter(({ score }) => score > 0 && latest.length > 0)
     .sort((a, b) => b.score - a.score).slice(0, 8).map(({ entry }) => entry);
 }

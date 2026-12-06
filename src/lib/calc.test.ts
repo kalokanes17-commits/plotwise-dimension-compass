@@ -52,3 +52,9 @@ describe("calculator", () => {
     expect(parseMeasurement("10000001", "mm")).toEqual({ ok: false, error: "tooLarge" });
   });
 });
+
+ describe("requested room 8 × 5 × 3.5 m", () => {
+  it("area is 40 square meters", () => { expect(calculateArea(8, 5)).toBe(40); });
+  it("perimeter is 26 meters", () => { expect(calculatePerimeter(8, 5)).toBe(26); });
+  it("volume is 140 cubic meters", () => { expect(calculateVolume(8, 5, 3.5)).toBe(140); });
+});
