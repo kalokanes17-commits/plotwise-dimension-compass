@@ -165,9 +165,11 @@ function AssistantPage() {
               <div className="min-w-0">
                 <h1 className="flex flex-wrap items-center gap-2 font-sans text-base font-semibold tracking-normal">
                   {a.title}
-                  <span className="rounded-md border border-caution-foreground/20 bg-caution px-1.5 py-0.5 font-mono text-[0.62rem] uppercase tracking-wider text-caution-foreground">
-                    {connectionVerified ? a.liveBadge : a.demoBadge}
-                  </span>
+                  {connectionVerified && (
+                    <span className="rounded-md border border-primary/20 bg-secondary px-1.5 py-0.5 font-mono text-[0.62rem] uppercase tracking-wider text-primary">
+                      {a.liveBadge}
+                    </span>
+                  )}
                 </h1>
                 <p className="truncate text-xs text-muted-foreground">{a.subtitle}</p>
               </div>

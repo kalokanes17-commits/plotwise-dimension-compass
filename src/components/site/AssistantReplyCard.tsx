@@ -16,7 +16,7 @@ export function AssistantReplyCard({ reply }: { reply: AssistantReply }) {
     <article className="card-surface overflow-hidden">
       <header className="flex flex-wrap items-center gap-2 border-b border-border bg-muted/60 px-5 py-3">
         <LogoMark className="size-6" />
-        <span className="text-sm font-semibold">{a.replyFrom}</span>
+        <span className="text-sm font-semibold">{reply.mode === "live" ? a.liveFrom : a.replyFrom}</span>
         {reply.mode === "demo" && (
           <span className="rounded-md border border-caution-foreground/20 bg-caution px-2 py-0.5 font-mono text-[0.68rem] uppercase tracking-wider text-caution-foreground">
             {a.demoBadge}

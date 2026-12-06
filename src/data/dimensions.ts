@@ -2,7 +2,7 @@ import type { Localized } from "@/lib/i18n/dictionary";
 
 /**
  * Reference status of a value.
- * - verified: confirmed by a specific document and clause (none in this version — awaiting the verified knowledge base)
+ * - verified: checked against a specific document edition and clause (see `norm`)
  * - normative-check: regulatory in nature, but the document/clause has NOT been verified
  * - typical: common design practice / recommendation, not a legal requirement
  * - illustrative: example to explain a concept, not for design decisions
@@ -13,7 +13,19 @@ export const STATUSES: RefStatus[] = ["verified", "normative-check", "typical", 
 export type CategoryId =
   "living" | "kitchen-bath" | "doors-windows" | "stairs-corridors" | "furniture" | "public";
 
-export type Unit = "m" | "cm" | "m2" | "ratio";
+export type Unit = "m" | "cm" | "m2" | "ratio" | "text";
+
+/** Exact normative reference, required for `verified` entries. */
+export interface NormRef {
+  document: string;
+  title: Localized;
+  edition: Localized;
+  clause: string;
+  page: Localized;
+  scope: Localized;
+  url: string;
+  checkedAt: string;
+}
 
 export interface Category {
   id: CategoryId;
@@ -31,6 +43,7 @@ export interface DimensionEntry {
   status: RefStatus;
   /** Source document; for unverified items this states that the clause must be checked. */
   source?: Localized;
+  norm?: NormRef;
   /** Demo-assistant topics this entry answers. */
   topics: string[];
 }
@@ -116,7 +129,60 @@ const SRC_EXAMPLE: Localized = {
   kz: "PlotWise оқу мысалы",
 };
 
+const SN_RK_302_2023 = {
+  document: "СН РК 3.02-01-2023",
+  title: { ru: "Здания жилые многоквартирные", kz: "Көппәтерлі тұрғын ғимараттар" },
+  edition: { ru: "С изменениями по 26.05.2026", kz: "26.05.2026 дейінгі өзгерістермен" },
+  scope: {
+    ru: "Новые и реконструируемые жилые многоквартирные здания высотой до 75 м, общежития квартирного типа и жилые помещения долговременного проживания в зданиях другого назначения (п. 1.1). Не применяется к государственному социальному жилищу, одноквартирным домам (в т. ч. блокированным), мобильным зданиям для нужд строительства и модернизации домов индустриального периода по спецпрограммам (п. 1.3).",
+    kz: "Биіктігі 75 м-ге дейінгі жаңа және қайта құрылатын көппәтерлі тұрғын ғимараттар, пәтер үлгісіндегі жатақханалар және басқа мақсаттағы ғимараттардағы ұзақ тұруға арналған тұрғын үй-жайлар (1.1-т.). Мемлекеттік әлеуметтік тұрғын үйге, бір пәтерлі (оның ішінде блокталған) үйлерге, құрылыс қажеттілігіне арналған мобильдік ғимараттарға және индустриялық кезең үйлерін арнайы бағдарламалармен жаңғыртуға қолданылмайды (1.3-т.).",
+  },
+  url: "https://new-shop.ksm.kz/media/egfntd/ntdgo/%D0%A1%D0%9D_%D0%A0%D0%9A_3.02-01-2023_2.pdf",
+  checkedAt: "2026-12-06",
+} as const;
+const SRC_SN_2023: Localized = { ru: "СН РК 3.02-01-2023", kz: "ҚР ҚН 3.02-01-2023" };
+
 export const ENTRIES: DimensionEntry[] = [
+  // Verified clauses of СН РК 3.02-01-2023 (text requirements, no numeric value)
+  {
+    id: "sn-2023-6-2-4",
+    category: "living",
+    name: { ru: "Функциональное зонирование квартиры", kz: "Пәтерді функционалдық аймақтарға бөлу" },
+    value: "", unit: "text",
+    note: {
+      ru: "Квартиры в зданиях жилых многоквартирных проектируются с учётом функционального зонирования помещений.",
+      kz: "Көппәтерлі тұрғын ғимараттарының пәтерлері үй-жайлардың (бөлмелердің) функционалдық аймаққа бөлінуі есебімен жобаланады.",
+    },
+    status: "verified", source: SRC_SN_2023,
+    norm: { ...SN_RK_302_2023, clause: "6.2.4", page: { ru: "PDF с. 29, печ. с. 9", kz: "PDF 29-б., баспа 9-б." } },
+    topics: ["zoning", "living", "furniture"],
+  },
+  {
+    id: "sn-2023-6-2-7",
+    category: "living",
+    name: { ru: "Площадь общей комнаты (гостиной)", kz: "Ортақ бөлменің (қонақ бөлменің) ауданы" },
+    value: "", unit: "text",
+    note: {
+      ru: "Площадь определяется с учётом расстановки минимального набора мебели и устройства проходов. Фиксированную площадь в м² пункт не устанавливает.",
+      kz: "Аудан жиһаздың неғұрлым аз орналастырылуы және өту орындарының орнатылуы есебімен анықталады. Тармақ м² бойынша тұрақты ауданды белгілемейді.",
+    },
+    status: "verified", source: SRC_SN_2023,
+    norm: { ...SN_RK_302_2023, clause: "6.2.7", page: { ru: "PDF с. 29, печ. с. 9", kz: "PDF 29-б., баспа 9-б." } },
+    topics: ["living"],
+  },
+  {
+    id: "sn-2023-6-2-11",
+    category: "doors-windows",
+    name: { ru: "Окно в жилом помещении", kz: "Тұрғын бөлмедегі терезе" },
+    value: "", unit: "text",
+    note: {
+      ru: "Каждое жилое помещение проектируется, по меньшей мере, с одним окном, обращённым непосредственно к улице или во двор.",
+      kz: "Әр тұрғын бөлме тікелей көшеге немесе аулаға қарайтын кемінде бір терезесімен жобаланады.",
+    },
+    status: "verified", source: SRC_SN_2023,
+    norm: { ...SN_RK_302_2023, clause: "6.2.11", page: { ru: "PDF с. 30, печ. с. 10", kz: "PDF 30-б., баспа 10-б." } },
+    topics: ["window", "bedroom", "living"],
+  },
   // Bedrooms & living rooms
   {
     id: "bedroom-double",
@@ -780,6 +846,7 @@ const UNIT_SEARCH_TEXT: Record<Unit, string> = {
   cm: "см cm",
   m2: "м² м2 m2 кв",
   ratio: "соотношение қатынас",
+  text: "",
 };
 
 /** Case-insensitive search across both languages, value and unit-free text. */
@@ -800,6 +867,7 @@ export function filterEntries(
       e.value,
       e.value.replace(/,/g, "."),
       UNIT_SEARCH_TEXT[e.unit],
+      e.norm ? `${e.norm.document} ҚР ҚН ${e.norm.clause} п. ${e.norm.clause} ${e.norm.title.ru} ${e.norm.title.kz}` : "",
     ]
       .join(" ")
       .toLowerCase()

@@ -170,7 +170,7 @@ function LibraryPage() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="eyebrow mr-1 text-muted-foreground">{l.status}</span>
-            {(["all", ...STATUSES.filter((s) => s !== "verified")] as const).map((s) => (
+            {(["all", ...STATUSES.filter((s) => s !== "verified" || ENTRIES.some((e) => e.status === s))] as const).map((s) => (
               <button
                 key={s}
                 type="button"
