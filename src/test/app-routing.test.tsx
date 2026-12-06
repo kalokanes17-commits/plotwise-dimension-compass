@@ -14,4 +14,12 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it("matches a dedicated URL for each saved assistant chat", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/assistant/chat-one");
+
+    expect(matches.at(-1)?.routeId).toBe("/assistant_/$chatId");
+  });
 });

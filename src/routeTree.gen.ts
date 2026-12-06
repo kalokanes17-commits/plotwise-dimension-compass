@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as CalculatorRouteImport } from './routes/calculator'
 import { Route as LibraryRouteImport } from './routes/library'
+import { Route as AssistantChatIdRouteImport } from './routes/assistant_.$chatId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,18 +35,25 @@ const LibraryRoute = LibraryRouteImport.update({
   path: '/library',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AssistantChatIdRoute = AssistantChatIdRouteImport.update({
+  id: '/assistant_/$chatId',
+  path: '/assistant/$chatId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/assistant': typeof AssistantRoute
   '/calculator': typeof CalculatorRoute
   '/library': typeof LibraryRoute
+  '/assistant/$chatId': typeof AssistantChatIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/assistant': typeof AssistantRoute
   '/calculator': typeof CalculatorRoute
   '/library': typeof LibraryRoute
+  '/assistant/$chatId': typeof AssistantChatIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -53,13 +61,21 @@ export interface FileRoutesById {
   '/assistant': typeof AssistantRoute
   '/calculator': typeof CalculatorRoute
   '/library': typeof LibraryRoute
+  '/assistant_/$chatId': typeof AssistantChatIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/assistant' | '/calculator' | '/library'
+  fullPaths:
+    '/' | '/assistant' | '/calculator' | '/library' | '/assistant/$chatId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/assistant' | '/calculator' | '/library'
-  id: '__root__' | '/' | '/assistant' | '/calculator' | '/library'
+  to: '/' | '/assistant' | '/calculator' | '/library' | '/assistant/$chatId'
+  id:
+    | '__root__'
+    | '/'
+    | '/assistant'
+    | '/calculator'
+    | '/library'
+    | '/assistant_/$chatId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -67,6 +83,7 @@ export interface RootRouteChildren {
   AssistantRoute: typeof AssistantRoute
   CalculatorRoute: typeof CalculatorRoute
   LibraryRoute: typeof LibraryRoute
+  AssistantChatIdRoute: typeof AssistantChatIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -99,6 +116,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LibraryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/assistant_/$chatId': {
+      id: '/assistant_/$chatId'
+      path: '/assistant/$chatId'
+      fullPath: '/assistant/$chatId'
+      preLoaderRoute: typeof AssistantChatIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -107,6 +131,7 @@ const rootRouteChildren: RootRouteChildren = {
   AssistantRoute: AssistantRoute,
   CalculatorRoute: CalculatorRoute,
   LibraryRoute: LibraryRoute,
+  AssistantChatIdRoute: AssistantChatIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

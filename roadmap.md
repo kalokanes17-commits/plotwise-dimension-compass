@@ -27,3 +27,8 @@
 - [x] At most two real chat requests (RU/KZ), tests and calculator 8 × 5 × 3.5
 
 - [x] Focused follow-up: key present; minimal and JSON-schema probes return 200 for gemini-3.8-flash; exact Kazakh question tested twice in live preview, both returned Google 503; no automatic retries or paid account changes
+
+## Current task: local chat history
+- [x] Add versioned browser-only storage for separate chats and full structured messages
+- [x] Add dedicated chat URLs, desktop/mobile history, search, continuation and confirmed deletion
+- [x] Verify two-chat persistence, reload restoration, selected-thread continuation and deletion with mocked/test data
