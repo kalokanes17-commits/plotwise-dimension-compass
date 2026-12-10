@@ -4,8 +4,10 @@ import {
   calculateArea,
   calculatePerimeter,
   calculateVolume,
+  calculateScale,
   convertLength,
   parseMeasurement,
+  parsePositiveNumber,
   runCalculation,
 } from "./calc";
 
@@ -53,8 +55,80 @@ describe("calculator", () => {
   });
 });
 
- describe("requested room 8 × 5 × 3.5 m", () => {
-  it("area is 40 square meters", () => { expect(calculateArea(8, 5)).toBe(40); });
-  it("perimeter is 26 meters", () => { expect(calculatePerimeter(8, 5)).toBe(26); });
-  it("volume is 140 cubic meters", () => { expect(calculateVolume(8, 5, 3.5)).toBe(140); });
+describe("requested room 8 × 5 × 3.5 m", () => {
+  it("area is 40 square meters", () => {
+    expect(calculateArea(8, 5)).toBe(40);
+  });
+  it("perimeter is 26 meters", () => {
+    expect(calculatePerimeter(8, 5)).toBe(26);
+  });
+  it("volume is 140 cubic meters", () => {
+    expect(calculateVolume(8, 5, 3.5)).toBe(140);
+  });
+});
+
+describe("scale calculator", () => {
+  it("converts 6 m at 1:100 to 60 mm on the drawing", () => {
+    const result = calculateScale({
+      mode: "real-to-drawing",
+      length: 6,
+      lengthUnit: "m",
+      outputUnit: "mm",
+      n1: 100,
+    });
+    expect(result.value).toBe(60);
+    expect(result.unit).toBe("mm");
+  });
+  it("converts 35 mm at 1:50 to a real size of 1.75 m", () => {
+    const result = calculateScale({
+      mode: "drawing-to-real",
+      length: 35,
+      lengthUnit: "mm",
+      outputUnit: "m",
+      n1: 50,
+    });
+    expect(result.value).toBe(1.75);
+    expect(result.unit).toBe("m");
+  });
+  it("converts an 80 mm drawing from 1:100 to 160 mm at 1:50", () => {
+    const result = calculateScale({
+      mode: "between-scales",
+      length: 80,
+      lengthUnit: "mm",
+      outputUnit: "mm",
+      n1: 100,
+      n2: 50,
+    });
+    expect(result.value).toBe(160);
+  });
+  it("calculates printing from 1:100 to 1:50 as 200 percent", () => {
+    expect(calculateScale({ mode: "print-percent", n1: 100, n2: 50 }).value).toBe(200);
+  });
+  it("calculates printing from 1:100 to 1:200 as 50 percent", () => {
+    expect(calculateScale({ mode: "print-percent", n1: 100, n2: 200 }).value).toBe(50);
+  });
+  it("normalizes centimeters before converting between scales", () => {
+    const result = calculateScale({
+      mode: "between-scales",
+      length: 8,
+      lengthUnit: "cm",
+      outputUnit: "cm",
+      n1: 100,
+      n2: 50,
+    });
+    expect(result.inputMillimeters).toBe(80);
+    expect(result.value).toBe(16);
+  });
+  it("accepts decimal comma and dot for lengths and custom denominators", () => {
+    expect(parsePositiveNumber("2,5")).toEqual({ ok: true, value: 2.5 });
+    expect(parsePositiveNumber("2.5")).toEqual({ ok: true, value: 2.5 });
+  });
+  it("rejects empty, negative, zero, text, exponent and infinite scale inputs", () => {
+    expect(parsePositiveNumber("")).toEqual({ ok: false, error: "required" });
+    expect(parsePositiveNumber("-2")).toEqual({ ok: false, error: "nonPositive" });
+    expect(parsePositiveNumber("0")).toEqual({ ok: false, error: "nonPositive" });
+    expect(parsePositiveNumber("abc")).toEqual({ ok: false, error: "invalid" });
+    expect(parsePositiveNumber("1e3")).toEqual({ ok: false, error: "invalid" });
+    expect(parsePositiveNumber("Infinity")).toEqual({ ok: false, error: "invalid" });
+  });
 });

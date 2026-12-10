@@ -3,9 +3,11 @@ import { Box, Calculator, Info, RotateCcw, Square } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import { PageIntro } from "@/components/site/PageIntro";
+import { ScaleCalculator } from "@/components/site/ScaleCalculator";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   calculateArea,
   calculatePerimeter,
@@ -22,16 +24,16 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/calculator")({
   head: () => ({
     meta: [
-      { title: "Калькулятор площади и объёма помещения — PlotWise AI" },
+      { title: "Калькулятор размеров и масштаба — PlotWise AI" },
       {
         name: "description",
         content:
-          "Рассчитайте площадь, периметр и объём помещения по длине, ширине и высоте в метрах или сантиметрах.",
+          "Рассчитайте площадь, периметр и объём помещения, переведите размеры между чертежом и реальностью и определите процент печати.",
       },
-      { property: "og:title", content: "Калькулятор площади и объёма — PlotWise AI" },
+      { property: "og:title", content: "Калькулятор размеров и масштаба — PlotWise AI" },
       {
         property: "og:description",
-        content: "Точный расчёт площади и объёма помещения с проверкой введённых значений.",
+        content: "Точный расчёт площади, объёма и масштаба с проверкой введённых значений.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -126,165 +128,192 @@ function CalculatorPage() {
   return (
     <>
       <PageIntro eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} />
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:px-8 lg:py-14">
-        <form onSubmit={onSubmit} noValidate className="card-surface p-6 sm:p-8">
-          <div className="mb-7">
-            <p className="eyebrow mb-3 text-muted-foreground">{c.units}</p>
-            <div
-              className="inline-flex rounded-lg border border-border bg-muted p-0.5"
-              role="group"
-              aria-label={c.units}
-            >
-              {(["m", "cm"] as const).map((un) => (
-                <button
-                  key={un}
-                  type="button"
-                  onClick={() => switchUnit(un)}
-                  aria-pressed={unit === un}
-                  className={cn(
-                    "rounded-md px-4 py-1.5 text-sm font-medium transition-all",
-                    unit === un
-                      ? "bg-card text-foreground shadow-soft"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
+      <Tabs
+        defaultValue="dimensions"
+        className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14"
+      >
+        <TabsList
+          aria-label={c.tabs.label}
+          className="grid h-auto w-full max-w-xl grid-cols-2 rounded-xl p-1"
+        >
+          <TabsTrigger value="dimensions" className="min-h-10 rounded-lg px-3 py-2">
+            {c.tabs.dimensions}
+          </TabsTrigger>
+          <TabsTrigger value="scale" className="min-h-10 rounded-lg px-3 py-2">
+            {c.tabs.scale}
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="dimensions" className="mt-6">
+          <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
+            <form onSubmit={onSubmit} noValidate className="card-surface p-6 sm:p-8">
+              <div className="mb-7">
+                <p className="eyebrow mb-3 text-muted-foreground">{c.units}</p>
+                <div
+                  className="inline-flex rounded-lg border border-border bg-muted p-0.5"
+                  role="group"
+                  aria-label={c.units}
                 >
-                  {un === "m" ? `${c.meters} (${t.units.m})` : `${c.centimeters} (${t.units.cm})`}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-5">
-            {fields.map((f) => {
-              const err = errors[f.id];
-              return (
-                <div key={f.id} className="space-y-2">
-                  <Label
-                    htmlFor={f.id}
-                    className="flex flex-wrap items-baseline gap-2 text-sm font-medium"
-                  >
-                    {f.label}
-                    {f.hint && (
-                      <span className="text-xs font-normal text-muted-foreground">— {f.hint}</span>
-                    )}
-                  </Label>
-                  <div className="relative">
-                    <Input
-                      id={f.id}
-                      inputMode="decimal"
-                      autoComplete="off"
-                      value={values[f.id]}
-                      onChange={(e) => update(f.id, e.target.value)}
-                      placeholder={f.placeholder}
-                      aria-invalid={!!err}
-                      aria-describedby={err ? `${f.id}-error` : undefined}
+                  {(["m", "cm"] as const).map((un) => (
+                    <button
+                      key={un}
+                      type="button"
+                      onClick={() => switchUnit(un)}
+                      aria-pressed={unit === un}
                       className={cn(
-                        "h-12 rounded-xl bg-card pr-14 font-mono text-base",
-                        err && "border-destructive focus-visible:ring-destructive",
+                        "rounded-md px-4 py-1.5 text-sm font-medium transition-all",
+                        unit === un
+                          ? "bg-card text-foreground shadow-soft"
+                          : "text-muted-foreground hover:text-foreground",
                       )}
+                    >
+                      {un === "m"
+                        ? `${c.meters} (${t.units.m})`
+                        : `${c.centimeters} (${t.units.cm})`}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-5">
+                {fields.map((f) => {
+                  const err = errors[f.id];
+                  return (
+                    <div key={f.id} className="space-y-2">
+                      <Label
+                        htmlFor={f.id}
+                        className="flex flex-wrap items-baseline gap-2 text-sm font-medium"
+                      >
+                        {f.label}
+                        {f.hint && (
+                          <span className="text-xs font-normal text-muted-foreground">
+                            — {f.hint}
+                          </span>
+                        )}
+                      </Label>
+                      <div className="relative">
+                        <Input
+                          id={f.id}
+                          inputMode="decimal"
+                          autoComplete="off"
+                          value={values[f.id]}
+                          onChange={(e) => update(f.id, e.target.value)}
+                          placeholder={f.placeholder}
+                          aria-invalid={!!err}
+                          aria-describedby={err ? `${f.id}-error` : undefined}
+                          className={cn(
+                            "h-12 rounded-xl bg-card pr-14 font-mono text-base",
+                            err && "border-destructive focus-visible:ring-destructive",
+                          )}
+                        />
+                        <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 font-mono text-sm text-muted-foreground">
+                          {u}
+                        </span>
+                      </div>
+                      {err && (
+                        <p id={`${f.id}-error`} className="text-sm text-destructive">
+                          {c.errors[err]}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Button type="submit" size="xl" variant="navy">
+                  <Calculator />
+                  {c.calculate}
+                </Button>
+                <Button
+                  type="button"
+                  size="xl"
+                  variant="outline"
+                  className="rounded-xl"
+                  onClick={reset}
+                >
+                  <RotateCcw />
+                  {c.reset}
+                </Button>
+              </div>
+              <p className="mt-6 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
+                <Info className="mt-0.5 size-3.5 shrink-0" />
+                {c.note}
+              </p>
+            </form>
+
+            <section className="card-surface overflow-hidden" aria-live="polite">
+              <div className="flex items-center justify-between border-b border-border px-6 py-4">
+                <h2 className="font-sans text-base font-semibold tracking-normal">
+                  {c.resultTitle}
+                </h2>
+                <span className="eyebrow text-muted-foreground">
+                  {t.units.m2} · {t.units.m3}
+                </span>
+              </div>
+              {result ? (
+                <div className="space-y-6 p-6">
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <ResultTile
+                      Icon={Square}
+                      label={c.area}
+                      value={`${formatNumber(result.area)} ${t.units.m2}`}
+                      highlight
                     />
-                    <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 font-mono text-sm text-muted-foreground">
-                      {u}
-                    </span>
+                    <ResultTile
+                      label={c.perimeter}
+                      value={`${formatNumber(result.perimeter)} ${t.units.m}`}
+                    />
+                    <ResultTile
+                      Icon={Box}
+                      label={c.volume}
+                      value={
+                        result.volume !== undefined
+                          ? `${formatNumber(result.volume)} ${t.units.m3}`
+                          : "—"
+                      }
+                      hint={result.volume === undefined ? c.volumeHint : undefined}
+                    />
                   </div>
-                  {err && (
-                    <p id={`${f.id}-error`} className="text-sm text-destructive">
-                      {c.errors[err]}
-                    </p>
-                  )}
+                  <div className="rounded-xl bg-muted p-4">
+                    <p className="eyebrow mb-2 text-muted-foreground">{c.formula}</p>
+                    <div className="space-y-1 font-mono text-sm text-foreground">
+                      <p>
+                        S = {m(result.l, result.unit)} × {m(result.w, result.unit)} ={" "}
+                        {formatNumber(result.area)} м²
+                      </p>
+                      <p>
+                        P = 2 × ({m(result.l, result.unit)} + {m(result.w, result.unit)}) ={" "}
+                        {formatNumber(result.perimeter)} м
+                      </p>
+                      {result.volume !== undefined && result.h !== undefined && (
+                        <p>
+                          V = {formatNumber(result.area)} м² × {m(result.h, result.unit)} ={" "}
+                          {formatNumber(result.volume)} м³
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <RoomPreview
+                    l={toMeters(result.l, result.unit)}
+                    w={toMeters(result.w, result.unit)}
+                    label={c.preview}
+                  />
                 </div>
-              );
-            })}
-          </div>
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button type="submit" size="xl" variant="navy">
-              <Calculator />
-              {c.calculate}
-            </Button>
-            <Button
-              type="button"
-              size="xl"
-              variant="outline"
-              className="rounded-xl"
-              onClick={reset}
-            >
-              <RotateCcw />
-              {c.reset}
-            </Button>
-          </div>
-          <p className="mt-6 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
-            <Info className="mt-0.5 size-3.5 shrink-0" />
-            {c.note}
-          </p>
-        </form>
-
-        <section className="card-surface overflow-hidden" aria-live="polite">
-          <div className="flex items-center justify-between border-b border-border px-6 py-4">
-            <h2 className="font-sans text-base font-semibold tracking-normal">{c.resultTitle}</h2>
-            <span className="eyebrow text-muted-foreground">
-              {t.units.m2} · {t.units.m3}
-            </span>
-          </div>
-          {result ? (
-            <div className="space-y-6 p-6">
-              <div className="grid gap-3 sm:grid-cols-3">
-                <ResultTile
-                  Icon={Square}
-                  label={c.area}
-                  value={`${formatNumber(result.area)} ${t.units.m2}`}
-                  highlight
-                />
-                <ResultTile
-                  label={c.perimeter}
-                  value={`${formatNumber(result.perimeter)} ${t.units.m}`}
-                />
-                <ResultTile
-                  Icon={Box}
-                  label={c.volume}
-                  value={
-                    result.volume !== undefined
-                      ? `${formatNumber(result.volume)} ${t.units.m3}`
-                      : "—"
-                  }
-                  hint={result.volume === undefined ? c.volumeHint : undefined}
-                />
-              </div>
-              <div className="rounded-xl bg-muted p-4">
-                <p className="eyebrow mb-2 text-muted-foreground">{c.formula}</p>
-                <div className="space-y-1 font-mono text-sm text-foreground">
-                  <p>
-                    S = {m(result.l, result.unit)} × {m(result.w, result.unit)} ={" "}
-                    {formatNumber(result.area)} м²
-                  </p>
-                  <p>
-                    P = 2 × ({m(result.l, result.unit)} + {m(result.w, result.unit)}) ={" "}
-                    {formatNumber(result.perimeter)} м
-                  </p>
-                  {result.volume !== undefined && result.h !== undefined && (
-                    <p>
-                      V = {formatNumber(result.area)} м² × {m(result.h, result.unit)} ={" "}
-                      {formatNumber(result.volume)} м³
-                    </p>
-                  )}
+              ) : (
+                <div className="blueprint-grid flex min-h-[360px] flex-col items-center justify-center p-8 text-center">
+                  <span className="flex size-14 items-center justify-center rounded-2xl bg-card text-primary shadow-soft">
+                    <Calculator className="size-6" />
+                  </span>
+                  <p className="mt-4 max-w-xs text-sm text-muted-foreground">{c.emptyResult}</p>
                 </div>
-              </div>
-              <RoomPreview
-                l={toMeters(result.l, result.unit)}
-                w={toMeters(result.w, result.unit)}
-                label={c.preview}
-              />
-            </div>
-          ) : (
-            <div className="blueprint-grid flex min-h-[360px] flex-col items-center justify-center p-8 text-center">
-              <span className="flex size-14 items-center justify-center rounded-2xl bg-card text-primary shadow-soft">
-                <Calculator className="size-6" />
-              </span>
-              <p className="mt-4 max-w-xs text-sm text-muted-foreground">{c.emptyResult}</p>
-            </div>
-          )}
-        </section>
-      </div>
+              )}
+            </section>
+          </div>
+        </TabsContent>
+        <TabsContent value="scale" className="mt-6">
+          <ScaleCalculator />
+        </TabsContent>
+      </Tabs>
     </>
   );
 }
