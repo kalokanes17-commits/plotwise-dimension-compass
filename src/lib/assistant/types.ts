@@ -1,7 +1,19 @@
 import type { DimensionEntry } from "@/data/dimensions";
 import type { Lang } from "@/lib/i18n/dictionary";
 
-export type AssistantMode = "demo" | "live";
+export type AssistantMode = "demo" | "live" | "reference";
+
+export interface ReplyEvidence {
+  fragmentId: string;
+  statement: string;
+  quote: string;
+  document: string;
+  clause: string;
+  url: string;
+  page: string;
+  edition: string;
+  scope: string;
+}
 
 /** A citation the reply relies on. `verified: false` must be shown as "needs verification". */
 export interface ReplySource {
@@ -15,6 +27,8 @@ export interface AssistantReply {
   mode: AssistantMode;
   lang: Lang;
   title: string;
+  evidence?: ReplyEvidence[];
+  provider?: "anthropic-claude";
   intro?: string | undefined;
   results?: { label: string; value: string; formula?: string | undefined }[] | undefined;
   steps?: string[] | undefined;

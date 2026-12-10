@@ -1,5 +1,14 @@
 # PlotWise AI roadmap
 
+## Current task: evidence-grounded Claude assistant
+- [x] Verify workspace Claude Opus 5.5 and native citation support
+- [x] Build checked PDF fragment corpus and scope-aware retrieval
+- [x] Adapt server replies and existing cards without changing saved chats
+- [x] Test known clause, missing source, clarification, obsolete edition, citation integrity and RU/KZ
+- [x] Verify real Preview reply and report remaining limitations
+
+Verification: 62 tests pass; real Claude Preview replies in RU (6.2.7: no fixed area) and KZ (6.2.11: window faces street/courtyard), exact native quotes, reload persistence and mobile overflow checked. Missing source, obsolete edition and RU/KZ clarification exercised in the UI without model inference. Corpus covers six checked fragments only; full-document ingestion and online edition validity are not claimed. Built-in provider: Anthropic via Lovable AI, model `anthropic/claude-opus-5-5`; no separate Anthropic key needed.
+
 ## Done
 - [x] Design system, RU/KZ switcher, home, library, calculator, demo assistant
 - [x] Fixed Start Designing navigation, back-to-home, blank-screen preview error

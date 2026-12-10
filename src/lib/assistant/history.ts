@@ -69,9 +69,12 @@ function isAssistantReply(value: unknown): value is AssistantReply {
   const entries = value["entries"];
 
   return (
-    (value["mode"] === "demo" || value["mode"] === "live") &&
+    (value["mode"] === "demo" || value["mode"] === "live" || value["mode"] === "reference") &&
     (value["lang"] === "ru" || value["lang"] === "kz") &&
     typeof value["title"] === "string" &&
+    (value["evidence"] === undefined || (Array.isArray(value["evidence"]) && value["evidence"].every((e) =>
+      isRecord(e) && ["fragmentId", "statement", "quote", "document", "clause", "url", "page", "edition", "scope"].every((key) => typeof e[key] === "string")
+    ))) &&
     (value["intro"] === undefined || typeof value["intro"] === "string") &&
     (value["steps"] === undefined || isStringArray(value["steps"])) &&
     (value["considerations"] === undefined || isStringArray(value["considerations"])) &&

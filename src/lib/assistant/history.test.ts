@@ -40,6 +40,15 @@ const structuredReply: AssistantReply = {
 };
 
 describe("local chat history", () => {
+  it("retains new citation evidence and local reference replies alongside legacy chats", () => {
+    const storage = memoryStorage();
+    const chat = createStoredChat("evidence-chat", "Цитата");
+    chat.messages = [{ id: "e", role: "assistant", reply: {
+      mode: "reference", lang: "ru", title: "Уточнение", evidence: [{ fragmentId: "6.2.11", statement: "Пояснение", quote: "Текст", document: "СН РК 3.02-01-2023", clause: "6.2.11", url: "https://new-shop.ksm.kz/", page: "30", edition: "2026", scope: "Многоквартирные здания" }],
+    } }];
+    expect(writeChatHistory(storage, [chat])).toBe(true);
+    expect(readChatHistory(storage).chats[0]?.messages).toEqual(chat.messages);
+  });
   it("round-trips the full structured assistant reply, language, cards and sources", () => {
     const storage = memoryStorage();
     const chat = createStoredChat("chat-one", "Алғашқы сұрақ", new Date("2026-12-06T10:00:00Z"));

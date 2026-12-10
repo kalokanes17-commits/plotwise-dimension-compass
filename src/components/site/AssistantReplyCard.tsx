@@ -16,7 +16,7 @@ export function AssistantReplyCard({ reply }: { reply: AssistantReply }) {
     <article className="card-surface overflow-hidden">
       <header className="flex flex-wrap items-center gap-2 border-b border-border bg-muted/60 px-5 py-3">
         <LogoMark className="size-6" />
-        <span className="text-sm font-semibold">{reply.mode === "live" ? a.liveFrom : a.replyFrom}</span>
+        <span className="text-sm font-semibold">{reply.mode === "reference" ? a.evidence.referenceFrom : reply.provider === "anthropic-claude" ? a.evidence.claudeFrom : reply.mode === "live" ? a.liveFrom : a.replyFrom}</span>
         {reply.mode === "demo" && (
           <span className="rounded-md border border-caution-foreground/20 bg-caution px-2 py-0.5 font-mono text-[0.68rem] uppercase tracking-wider text-caution-foreground">
             {a.demoBadge}
@@ -33,9 +33,25 @@ export function AssistantReplyCard({ reply }: { reply: AssistantReply }) {
             {reply.title}
           </h3>
           {reply.intro && (
-            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{reply.intro}</p>
+            <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">{reply.intro}</p>
           )}
         </div>
+
+        {reply.evidence && reply.evidence.length > 0 && (
+          <section className="space-y-4">
+            <p className="eyebrow text-muted-foreground">{a.evidence.heading}</p>
+            {reply.evidence.map((e, i) => (
+              <div key={`${e.fragmentId}-${i}`} className="space-y-2 border-l-2 border-primary pl-4 text-sm leading-relaxed">
+                <p className="whitespace-pre-wrap break-words">{e.statement}</p>
+                <blockquote className="text-muted-foreground">«{e.quote}»</blockquote>
+                <p className="text-xs text-muted-foreground">{e.document} · {t.norm.clause} {e.clause} · {e.page}</p>
+                <p className="text-xs text-muted-foreground">{t.norm.edition}: {e.edition}</p>
+                <p className="text-xs text-muted-foreground">{t.norm.scope}: {e.scope}</p>
+                <a href={e.url} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-primary hover:underline">{t.norm.openPdf} ↗</a>
+              </div>
+            ))}
+          </section>
+        )}
 
         {reply.results && reply.results.length > 0 && (
           <div>
@@ -145,7 +161,7 @@ export function AssistantReplyCard({ reply }: { reply: AssistantReply }) {
             <ul className="space-y-1.5">
               {reply.sources.map((s) => (
                 <li
-                  key={s.document}
+                  key={`${s.document}-${s.clause ?? ""}`}
                   className="flex gap-2 text-xs leading-relaxed text-muted-foreground"
                 >
                   <FileText className="mt-0.5 size-3.5 shrink-0" />

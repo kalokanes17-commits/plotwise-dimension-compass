@@ -37,6 +37,8 @@ use the editor.
 - Reference entries carry a `status`; only values confirmed by a document and clause may use `verified` — prevents presenting unverified values as legal requirements.
 - Calculator math and input validation live in `src/lib/calc.ts` with tests in `src/lib/calc.test.ts`.
 - Own-key Gemini runs through a public, validated server function with server-selected library context and streamed Google output consumed into the existing reply contract; this keeps secrets and reference authority off the browser.
-- The assistant connection badge changes to live only after a successful Gemini reply in the current page session; this avoids claiming an unverified connection works.
+- The assistant connection badge changes to live only after a successful model reply in the current page session; local corpus checks must not claim a model connection.
 
 - Verified textual reference entries use `unit: text`, empty measurement value and `norm` metadata; selection prioritizes exact clauses and citations come only from selected source entries, so AI cannot invent or upgrade reference cards.
+- Claude uses the gateway Messages surface with native citations and no strict JSON output; the server adapts completed text blocks to the existing reply contract so historical chats stay compatible.
+- Checked PDF fragments live in a small static corpus searched by exact clause and terms; native quote offsets and text must match a selected fragment before server-owned source metadata can be returned.

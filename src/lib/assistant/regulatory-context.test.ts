@@ -1,0 +1,71 @@
+import { describe, expect, it } from "vitest";
+import { REGULATORY_FRAGMENTS, searchRegulatoryFragments } from "@/data/regulatory-fragments";
+import { dictionaries } from "@/lib/i18n/dictionary";
+import { prepareRegulatoryContext, resolveCitation } from "./regulatory-context";
+import { getQuestionLanguage } from "./gemini-context";
+import { createStoredChat, readChatHistory, writeChatHistory } from "./history";
+import type { ChatMessage } from "./types";
+
+const ask = (text: string): ChatMessage[] => [{ id: "q", role: "user", text }];
+const project = "Казахстан, новое многоквартирное здание высотой 30 м. ";
+
+describe("checked regulatory corpus", () => {
+  it("retrieves exact verified 6.2.7 without inventing a numeric room area", () => {
+    const found = searchRegulatoryFragments("Объясни пункт 6.2.7");
+    expect(found.map((f) => f.norm.clause)).toEqual(["6.2.7"]);
+    expect(found[0]?.text).toBe("Площадь общей комнаты (гостиной) определяется с учетом расстановки минимального набора мебели и устройства проходов.");
+    expect(found[0]?.pdfPage).toBe(29);
+    expect(found[0]?.status).toBe("verified");
+  });
+  it("returns no source for a missing clause instead of falling back to another norm", () => {
+    expect(prepareRegulatoryContext(ask(project + "Какая норма пункта 6.2.99?"), "ru").reply?.intro).toBe(dictionaries.ru.assistant.evidence.noSource);
+  });
+  it("asks country, building, height and project type before project application", () => {
+    expect(prepareRegulatoryContext(ask("Какие требования к окну?"), "ru").reply?.clarify).toEqual([
+      dictionaries.ru.assistant.evidence.country, dictionaries.ru.assistant.evidence.building, dictionaries.ru.assistant.evidence.height, dictionaries.ru.assistant.evidence.projectType,
+    ]);
+  });
+  it("does not treat a room dimension as building height", () => {
+    expect(prepareRegulatoryContext(ask("Казахстан, новое многоквартирное здание, комната 5 м. Норма окна?"), "ru").reply?.clarify).toEqual([dictionaries.ru.assistant.evidence.height]);
+  });
+  it("never applies the unconnected 2018 edition", () => {
+    expect(prepareRegulatoryContext(ask(project + "СН РК 3.02-01-2018 нормы"), "ru").reply?.intro).toBe(dictionaries.ru.assistant.evidence.obsolete);
+  });
+  it("does not let an earlier obsolete-document question block a new topic", () => {
+    expect(prepareRegulatoryContext([{ id: "old", role: "user", text: "СН РК 3.02-01-2018 нормы" }, { id: "new", role: "user", text: "Терезеге қандай талап бар?" }], "kz").reply?.clarify?.[0]).toBe("Жоба қай елде орналасқан?");
+  });
+  it("rejects buildings over the confirmed 75 metre scope", () => {
+    expect(prepareRegulatoryContext(ask("Казахстан, новое многоквартирное здание высотой 76 м, требования к окну"), "ru").reply?.intro).toBe(dictionaries.ru.assistant.evidence.outsideScope);
+  });
+  it("rejects excluded single-family buildings", () => {
+    expect(prepareRegulatoryContext(ask("Казахстан, новый одноквартирный дом высотой 9 м, требования к окну"), "ru").reply?.intro).toBe(dictionaries.ru.assistant.evidence.outsideScope);
+  });
+  it("does not transfer Kazakhstan norms to Russia", () => {
+    expect(prepareRegulatoryContext(ask("Россия, нормы окон"), "ru").reply?.intro).toBe(dictionaries.ru.assistant.evidence.outsideScope);
+  });
+  it("gently limits unrelated subjects without a model call", () => {
+    expect(prepareRegulatoryContext(ask("Напиши рецепт пирога"), "ru").reply?.intro).toBe(dictionaries.ru.assistant.evidence.topicOnly);
+  });
+  it("retrieves Kazakh terms and retains Kazakh clarifications", () => {
+    expect(searchRegulatoryFragments("Терезе туралы").map((f) => f.norm.clause)).toEqual(["6.2.11"]);
+    expect(getQuestionLanguage("Терезеге қандай талап бар?", "ru")).toBe("kz");
+    expect(prepareRegulatoryContext(ask("Терезеге қандай талап бар?"), "kz").reply?.clarify?.[0]).toBe("Жоба қай елде орналасқан?");
+  });
+  it("resolves exact quotation and trusted URL, rejecting changed quote or index", () => {
+    const f = REGULATORY_FRAGMENTS.find((f) => f.norm.clause === "6.2.11");
+    if (!f) throw new Error("Missing checked window clause");
+    const citation = { type: "char_location", document_index: 0, start_char_index: 0, end_char_index: f.text.length, cited_text: f.text };
+    expect(resolveCitation(citation, "Объяснение", [f], "ru")?.quote).toBe(f.text);
+    expect(resolveCitation(citation, "Объяснение", [f], "ru")?.url).toBe(f.norm.url);
+    expect(resolveCitation({ ...citation, cited_text: "Выдуманная норма" }, "", [f], "ru")).toBeUndefined();
+    expect(resolveCitation({ ...citation, document_index: 1 }, "", [f], "ru")).toBeUndefined();
+  });
+  it("preserves old unverified replies without adding evidence or upgrading status", () => {
+    let raw = "";
+    const storage = { getItem: () => raw, setItem: (_key: string, value: string) => { raw = value; } };
+    const chat = createStoredChat("old", "Старый чат");
+    chat.messages = [{ id: "a", role: "assistant", reply: { mode: "demo", lang: "ru", title: "Старый ответ", sources: [{ document: "Не проверено", verified: false }] } }];
+    writeChatHistory(storage, [chat]);
+    expect(readChatHistory(storage).chats[0]?.messages).toEqual(chat.messages);
+  });
+});
