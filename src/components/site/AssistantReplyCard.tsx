@@ -7,7 +7,7 @@ import { dictionaries } from "@/lib/i18n/dictionary";
 import { cn } from "@/lib/utils";
 
 import { EntryCard } from "./EntryCard";
-import { FloorPlanCard, PlanDetails } from "./FloorPlanCard";
+import { FloorPlanCard, KindLabel, PlanDetails } from "./FloorPlanCard";
 import { LogoMark } from "./Logo";
 
 /** Renders any provider's structured reply. Texts follow the language the reply was written in. */
@@ -90,6 +90,9 @@ export function AssistantReplyCard({ reply }: { reply: AssistantReply }) {
           <h3 className="font-sans text-lg font-semibold tracking-normal text-foreground">
             {reply.title}
           </h3>
+          {reply.mode === "live" && groups.length === 0 && reply.intro && (
+            <p className="mt-2"><KindLabel testId="kind-recommendation">{src.recommendation}</KindLabel></p>
+          )}
           {reply.intro && (
             <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">{reply.intro}</p>
           )}
@@ -105,7 +108,7 @@ export function AssistantReplyCard({ reply }: { reply: AssistantReply }) {
 
         {!reply.plan && groups.length > 0 && (
           <section className="space-y-4">
-            <p className="eyebrow text-muted-foreground">{src.basis}</p>
+            <p><KindLabel testId="kind-basis">{src.basis}</KindLabel></p>
             {evidenceList}
           </section>
         )}
@@ -165,7 +168,11 @@ export function AssistantReplyCard({ reply }: { reply: AssistantReply }) {
 
         {reply.entries && reply.entries.length > 0 && (
           <div>
-            <p className="eyebrow mb-2 text-muted-foreground">{a.values}</p>
+            {reply.mode === "live" ? (
+              <p className="mb-2"><KindLabel>{src.recommendation}</KindLabel></p>
+            ) : (
+              <p className="eyebrow mb-2 text-muted-foreground">{a.values}</p>
+            )}
             <div className="grid gap-3 sm:grid-cols-2">
               {reply.entries.map((e) => (
                 <EntryCard key={e.id} entry={e} lang={reply.lang} compact />

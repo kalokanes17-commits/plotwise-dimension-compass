@@ -14,7 +14,6 @@ import {
 import { AssistantReplyCard } from "@/components/site/AssistantReplyCard";
 import { ChatHistory } from "@/components/site/ChatHistory";
 import { LogoMark } from "@/components/site/Logo";
-import { StatusLegend } from "@/components/site/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
@@ -254,10 +253,6 @@ export function AssistantChat({ chatId }: { chatId: string }) {
                 </li>
               ))}
             </ul>
-          </div>
-          <div className="card-surface p-5">
-            <p className="eyebrow mb-3 text-muted-foreground">{a.statusLegend}</p>
-            <StatusLegend className="sm:grid-cols-1" />
           </div>
         </aside>
 

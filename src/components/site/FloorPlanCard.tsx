@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { AlertTriangle, ChevronDown, Download, Maximize2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,15 @@ const summaryClass =
   "flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-foreground [&::-webkit-details-marker]:hidden";
 
 /** Collapsible block shared by the sketch inputs and the regulatory grounds. */
+/** Neutral label that tells a confirmed regulatory basis, a design recommendation and a sketch apart. */
+export function KindLabel({ children, testId }: { children: ReactNode; testId?: string }) {
+  return (
+    <span data-testid={testId} className="inline-flex items-center rounded-md border border-primary/15 bg-secondary px-2 py-0.5 text-[0.7rem] font-medium leading-5 text-secondary-foreground">
+      {children}
+    </span>
+  );
+}
+
 export function PlanDetails({
   title,
   children,
@@ -78,7 +87,10 @@ export function FloorPlanCard({ plan, lang }: { plan: FloorPlan; lang: Lang }) {
       <div className="overflow-hidden rounded-xl border border-border bg-card">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
           <div className="min-w-0">
-            <p className="eyebrow text-muted-foreground">{p.title}</p>
+            <p className="flex flex-wrap items-center gap-2">
+              <KindLabel testId="kind-sketch">{p.badge}</KindLabel>
+              <span className="eyebrow text-muted-foreground">{p.title}</span>
+            </p>
             <p className="mt-0.5 font-mono text-sm text-foreground">
               {W} × {D} {mm} · {p.area} {area} {t.units.m2}
             </p>
