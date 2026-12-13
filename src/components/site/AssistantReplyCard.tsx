@@ -6,12 +6,24 @@ import { dictionaries } from "@/lib/i18n/dictionary";
 import { cn } from "@/lib/utils";
 
 import { EntryCard } from "./EntryCard";
+import { FloorPlanCard, PlanDetails } from "./FloorPlanCard";
 import { LogoMark } from "./Logo";
 
 /** Renders any provider's structured reply. Texts follow the language the reply was written in. */
 export function AssistantReplyCard({ reply }: { reply: AssistantReply }) {
   const t = dictionaries[reply.lang];
   const a = t.assistant;
+  const evidence = reply.evidence ?? [];
+  const evidenceList = evidence.map((e, i) => (
+    <div key={`${e.fragmentId}-${i}`} className="space-y-2 border-l-2 border-primary pl-4 text-sm leading-relaxed">
+      {e.statement && <p className="whitespace-pre-wrap break-words">{e.statement}</p>}
+      <blockquote className="text-muted-foreground">«{e.quote}»</blockquote>
+      <p className="text-xs text-muted-foreground">{e.document} · {t.norm.clause} {e.clause} · {e.page}</p>
+      <p className="text-xs text-muted-foreground">{t.norm.edition}: {e.edition}</p>
+      <p className="text-xs text-muted-foreground">{t.norm.scope}: {e.scope}</p>
+      <a href={e.url} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-primary hover:underline">{t.norm.openPdf} ↗</a>
+    </div>
+  ));
   return (
     <article className="card-surface overflow-hidden">
       <header className="flex flex-wrap items-center gap-2 border-b border-border bg-muted/60 px-5 py-3">
@@ -37,19 +49,18 @@ export function AssistantReplyCard({ reply }: { reply: AssistantReply }) {
           )}
         </div>
 
-        {reply.evidence && reply.evidence.length > 0 && (
+        {reply.plan && <FloorPlanCard plan={reply.plan} lang={reply.lang} />}
+
+        {reply.plan && (
+          <PlanDetails title={`${t.plan.norms}${evidence.length ? ` (${evidence.length})` : ""}`} testId="plan-norms">
+            {evidence.length > 0 ? <div className="space-y-4">{evidenceList}</div> : <p className="text-muted-foreground">{t.plan.noNorms}</p>}
+          </PlanDetails>
+        )}
+
+        {!reply.plan && evidence.length > 0 && (
           <section className="space-y-4">
             <p className="eyebrow text-muted-foreground">{a.evidence.heading}</p>
-            {reply.evidence.map((e, i) => (
-              <div key={`${e.fragmentId}-${i}`} className="space-y-2 border-l-2 border-primary pl-4 text-sm leading-relaxed">
-                {e.statement && <p className="whitespace-pre-wrap break-words">{e.statement}</p>}
-                <blockquote className="text-muted-foreground">«{e.quote}»</blockquote>
-                <p className="text-xs text-muted-foreground">{e.document} · {t.norm.clause} {e.clause} · {e.page}</p>
-                <p className="text-xs text-muted-foreground">{t.norm.edition}: {e.edition}</p>
-                <p className="text-xs text-muted-foreground">{t.norm.scope}: {e.scope}</p>
-                <a href={e.url} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-primary hover:underline">{t.norm.openPdf} ↗</a>
-              </div>
-            ))}
+            {evidenceList}
           </section>
         )}
 

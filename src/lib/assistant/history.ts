@@ -1,4 +1,5 @@
 import { CATEGORIES, STATUSES, type DimensionEntry } from "@/data/dimensions";
+import { isFloorPlan } from "@/lib/plan/types";
 import type { AssistantReply, ChatMessage } from "./types";
 
 export const CHAT_HISTORY_STORAGE_KEY = "plotwise.chats.v1";
@@ -75,6 +76,7 @@ function isAssistantReply(value: unknown): value is AssistantReply {
     (value["evidence"] === undefined || (Array.isArray(value["evidence"]) && value["evidence"].every((e) =>
       isRecord(e) && ["fragmentId", "statement", "quote", "document", "clause", "url", "page", "edition", "scope"].every((key) => typeof e[key] === "string")
     ))) &&
+    (value["plan"] === undefined || isFloorPlan(value["plan"])) &&
     (value["intro"] === undefined || typeof value["intro"] === "string") &&
     (value["steps"] === undefined || isStringArray(value["steps"])) &&
     (value["considerations"] === undefined || isStringArray(value["considerations"])) &&

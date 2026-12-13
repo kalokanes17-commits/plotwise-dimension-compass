@@ -1,5 +1,6 @@
 import type { DimensionEntry } from "@/data/dimensions";
 import type { Lang } from "@/lib/i18n/dictionary";
+import type { FloorPlan } from "@/lib/plan/types";
 
 export type AssistantMode = "demo" | "live" | "reference";
 
@@ -29,6 +30,8 @@ export interface AssistantReply {
   title: string;
   evidence?: ReplyEvidence[];
   provider?: "anthropic-claude";
+  /** Preliminary layout sketch built by the app from a structured specification. */
+  plan?: FloorPlan;
   intro?: string | undefined;
   results?: { label: string; value: string; formula?: string | undefined }[] | undefined;
   steps?: string[] | undefined;

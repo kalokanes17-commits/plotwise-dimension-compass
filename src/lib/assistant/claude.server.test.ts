@@ -61,3 +61,50 @@ describe("Claude native citation boundary", () => {
     expect(stream).not.toHaveBeenCalled();
   });
 });
+describe("Claude floor plan tool", () => {
+  const spec = {
+    roomLabel: "Спальня для двух человек", buildingLabel: "Квартира в многоквартирном доме", buildingAssumed: true,
+    room: { widthMm: 3000, depthMm: 3000, widthFixed: false, depthFixed: false, fromUser: false },
+    door: { wall: "bottom", position: "start", fromUser: false }, window: { wall: "top", position: "center", fromUser: false },
+    items: [{ kind: "bed-double", count: 1, widthMm: 800, depthMm: 900 }, { kind: "desk", count: 2 }], assumptions: ["Окно принято на стене напротив двери."],
+  };
+  const toolStream = (json: string) => (async function* () {
+    yield { type: "content_block_start", index: 0, content_block: { type: "text", text: "Проектная рекомендация: рабочие места у окна.", citations: [] } };
+    yield { type: "content_block_start", index: 1, content_block: { type: "tool_use", id: "t", name: "draw_floor_plan", input: {} } };
+    yield { type: "content_block_delta", index: 1, delta: { type: "input_json_delta", partial_json: json.slice(0, 40) } };
+    yield { type: "content_block_delta", index: 1, delta: { type: "input_json_delta", partial_json: json.slice(40) } };
+    yield { type: "message_delta", delta: { stop_reason: "tool_use" } };
+    yield { type: "message_stop" };
+  })();
+  it("builds the sketch on the server from the model's specification with catalog furniture sizes", async () => {
+    retrieve.mockResolvedValue([]);
+    stream.mockResolvedValue(toolStream(JSON.stringify(spec)));
+    const result = await requestClaude([{ id: "q", role: "user", text: "Спланируй спальню для двух человек с двумя рабочими местами и покажи примерный план" }], "ru");
+    if (!result.ok) throw new Error("Expected reply");
+    const plan = result.reply.plan;
+    expect(plan?.items.map((i) => i.kind)).toEqual(["bed-double", "desk", "desk"]);
+    expect(plan?.items[0]?.widthMm).toBe(1600);
+    expect(plan?.checks).toEqual({ bounds: true, overlaps: true, door: true, access: true });
+    expect(result.reply.title).toBe("Спальня для двух человек");
+    expect(stream.mock.calls[0]?.[0].tools[0].name).toBe("draw_floor_plan");
+  });
+  it("sends the previous sketch specification with the computed room size on a follow-up", async () => {
+    retrieve.mockResolvedValue([]);
+    stream.mockResolvedValue(toolStream(JSON.stringify(spec)));
+    const first = await requestClaude([{ id: "q", role: "user", text: "Покажи план спальни" }], "ru");
+    if (!first.ok || !first.reply.plan) throw new Error("Expected plan");
+    stream.mockResolvedValue(toolStream(JSON.stringify(spec)));
+    await requestClaude([{ id: "q", role: "user", text: "Покажи план спальни" }, { id: "a", role: "assistant", reply: first.reply }, { id: "q2", role: "user", text: "перенеси окно" }], "ru");
+    const sent = JSON.parse(stream.mock.calls[1]?.[0].messages[1].content);
+    expect(sent.plan.currentSpec.room.widthMm).toBe(first.reply.plan.room.widthMm);
+    expect(sent.plan.items).toBeUndefined();
+  });
+  it("shows no sketch when the specification is malformed", async () => {
+    retrieve.mockResolvedValue([]);
+    stream.mockResolvedValue(toolStream(JSON.stringify({ ...spec, items: [{ kind: "spaceship", count: 1 }] })));
+    const result = await requestClaude([{ id: "q", role: "user", text: "Покажи план" }], "ru");
+    if (!result.ok) throw new Error("Expected reply");
+    expect(result.reply.plan).toBeUndefined();
+    expect(result.reply.notices?.[0]?.text).toBe(dictionaries.ru.plan.failed);
+  });
+});

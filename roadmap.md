@@ -70,3 +70,10 @@ Verification: 62 tests pass; real Claude Preview replies in RU (6.2.7: no fixed 
 - [x] Server retrieval before every Claude request; citations resolved to original PDF pages with status `extracted`
 - [x] Live preview checks: RU ramp question, RU clause 6.2.7 question, KZ question
 - [ ] Not done: 42 pages hold only drawings/scans without readable text; document editions are read from title pages, not checked against the official register
+
+## Current task: 2D layout sketch in chat
+
+- [x] Deterministic layout engine with catalog sizes, room growth, fixed user sizes and programmatic checks
+- [x] Claude submits a specification through a tool; sketch, inputs and regulatory grounds shown under the reply
+- [x] Zoom dialog, SVG download, sketches saved in chat history, follow-up changes as new versions
+- [x] Live checks: RU bedroom request, follow-up change, reload, phone view
