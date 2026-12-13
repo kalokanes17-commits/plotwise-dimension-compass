@@ -33,7 +33,8 @@ export interface AssistantReply {
   lang: Lang;
   title: string;
   evidence?: ReplyEvidence[];
-  provider?: "anthropic-claude";
+  /** "ai" — a live reply whose answering model is not the labeled one; shown with the neutral assistant name. */
+  provider?: "anthropic-claude" | "ai";
   /** Preliminary layout sketch built by the app from a structured specification. */
   plan?: FloorPlan;
   intro?: string | undefined;

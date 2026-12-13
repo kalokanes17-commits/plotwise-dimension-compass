@@ -62,8 +62,6 @@ const ru = {
   assistant: {
     title: "AI-ассистент",
     subtitle: "Вопросы о размерах, планировке и расчётах",
-    liveBadge: "Claude Opus 5.5",
-    connectionPending: "Подключение Claude Opus 5.5 ещё не подтверждено ответом в этом сеансе.",
     liveTitle: "AI и справочник",
     liveItems: [
       "Claude учитывает историю выбранного диалога",
@@ -429,8 +427,6 @@ const kz: Dictionary = {
   assistant: {
     title: "AI-көмекші",
     subtitle: "Өлшемдер, жоспарлау және есептеулер туралы сұрақтар",
-    liveBadge: "Claude Opus 5.5",
-    connectionPending: "Осы сеанста Claude Opus 5.5 байланысы жауаппен әлі расталмады.",
     liveTitle: "AI және анықтамалық",
     liveItems: [
       "Claude таңдалған диалог тарихын ескереді",

@@ -45,7 +45,6 @@ export function AssistantChat({ chatId }: { chatId: string }) {
   const [storageWarning, setStorageWarning] = useState(false);
   const [input, setInput] = useState("");
   const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(new Set());
-  const [connectionVerified, setConnectionVerified] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const chatsRef = useRef<StoredChat[]>([]);
   const initializedRef = useRef(false);
@@ -160,7 +159,6 @@ export function AssistantChat({ chatId }: { chatId: string }) {
 
     try {
       const reply = await respond({ messages: history, lang, signal: controller.signal });
-      if (reply.mode === "live") setConnectionVerified(true);
       appendToOrigin({ id: nextId(), role: "assistant", reply });
     } catch (error) {
       appendToOrigin({
@@ -273,14 +271,7 @@ export function AssistantChat({ chatId }: { chatId: string }) {
               </Button>
               <LogoMark className="hidden size-9 shrink-0 sm:block" />
               <div className="min-w-0">
-                <h1 className="flex flex-wrap items-center gap-2 font-sans text-base font-semibold tracking-normal">
-                  {a.title}
-                  {connectionVerified && (
-                    <span className="rounded-md border border-primary/20 bg-secondary px-1.5 py-0.5 font-mono text-[0.62rem] uppercase tracking-wider text-primary">
-                      {a.liveBadge}
-                    </span>
-                  )}
-                </h1>
+                <h1 className="font-sans text-base font-semibold tracking-normal">{a.title}</h1>
                 <p className="truncate text-xs text-muted-foreground">{a.subtitle}</p>
               </div>
             </div>
@@ -319,12 +310,6 @@ export function AssistantChat({ chatId }: { chatId: string }) {
             </div>
           </header>
 
-          {!connectionVerified && (
-            <div className="flex items-start gap-2 border-b border-caution-foreground/15 bg-caution px-4 py-2.5 text-xs leading-relaxed text-caution-foreground sm:px-6">
-              <Info className="mt-0.5 size-3.5 shrink-0" />
-              {a.connectionPending}
-            </div>
-          )}
 
           <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
             {messages.length === 0 ? (

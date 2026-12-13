@@ -55,7 +55,9 @@ export async function requestClaude(messages: ChatMessage[], lang: Lang, signal?
     const toolInputs = new Map<number, string>();
     let stopped = false;
     let reason: string | null = null;
+    let answeredBy = "";
     for await (const event of stream) {
+      if (event.type === "message_start") answeredBy = event.message.model;
       if (event.type === "content_block_start" && event.content_block.type === "text") {
         blocks.set(event.index, { text: event.content_block.text, citations: event.content_block.citations ?? [] });
       }
@@ -73,6 +75,8 @@ export async function requestClaude(messages: ChatMessage[], lang: Lang, signal?
       if (event.type === "message_delta") reason = event.delta.stop_reason ?? null;
       if (event.type === "message_stop") stopped = true;
     }
+    // Connection details stay in the server log; the chat shows no connection banner.
+    console.info(`[assistant] requested=${CLAUDE_MODEL} answered=${answeredBy || "unknown"} stop=${reason ?? "none"}`);
     if (!stopped || reason === "max_tokens") return { ok: false, error: t.unavailable };
     if (reason === "refusal") return { ok: false, error: t.refused };
     const content = [...blocks.values()];
@@ -90,7 +94,8 @@ export async function requestClaude(messages: ChatMessage[], lang: Lang, signal?
     const safeText = assembleText(content.map((block) => ({ text: block.text, cited: block.citations.some((citation) => resolveCitation(citation, "", context.fragments, lang)) })));
     if (!safeText && !plan) return { ok: true, reply: referenceReply(lang, t.noSource) };
     const reply: AssistantReply = {
-      mode: "live", provider: "anthropic-claude", lang, title: plan?.spec.roomLabel || (context.regulatory ? t.title : dictionaries[lang].assistant.title),
+      // The reply is labeled Claude Opus 5.5 only when that model reported itself as the one answering.
+      mode: "live", provider: answeredBy.includes("claude-opus-5-5") ? "anthropic-claude" : "ai", lang, title: plan?.spec.roomLabel || (context.regulatory ? t.title : dictionaries[lang].assistant.title),
       intro: safeText || p.introFallback,
       ...(plan ? { plan } : {}),
       evidence,

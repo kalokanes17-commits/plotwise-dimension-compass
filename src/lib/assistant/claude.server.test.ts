@@ -14,6 +14,7 @@ describe("Claude native citation boundary", () => {
     if (!f) throw new Error("Missing window clause");
     retrieve.mockResolvedValue([f]);
     stream.mockResolvedValue((async function* () {
+      yield { type: "message_start", message: { model: "claude-opus-5-5" } };
       yield { type: "content_block_start", index: 0, content_block: { type: "text", text: "Әр тұрғын бөлмеде терезе болуы керек.", citations: [] } };
       yield { type: "content_block_delta", index: 0, delta: { type: "citations_delta", citation: { type: "char_location", document_index: 0, start_char_index: 0, end_char_index: f.text.length, cited_text: f.text } } };
       yield { type: "content_block_start", index: 1, content_block: { type: "text", text: "Бұл тармақ терезенің ең аз ауданын белгілемейді.", citations: [] } };
@@ -36,6 +37,7 @@ describe("Claude native citation boundary", () => {
   it("withholds uncited normative model text rather than accepting invented requirements", async () => {
     retrieve.mockResolvedValue([]);
     stream.mockResolvedValue((async function* () {
+      yield { type: "message_start", message: { model: "claude-opus-5-5" } };
       yield { type: "content_block_start", index: 0, content_block: { type: "text", text: "Обязательная площадь 999 м².", citations: [] } };
       yield { type: "message_stop" };
     })());
@@ -46,6 +48,7 @@ describe("Claude native citation boundary", () => {
   it("answers with conditional recommendations instead of blocking on missing project context", async () => {
     retrieve.mockResolvedValue([]);
     stream.mockResolvedValue((async function* () {
+      yield { type: "message_start", message: { model: "claude-opus-5-5" } };
       yield { type: "content_block_start", index: 0, content_block: { type: "text", text: "Проектная рекомендация: разместите рабочую зону возле окна. Уточните назначение помещения.", citations: [] } };
       yield { type: "message_stop" };
     })());
@@ -69,6 +72,7 @@ describe("Claude floor plan tool", () => {
     items: [{ kind: "bed-double", count: 1, widthMm: 800, depthMm: 900 }, { kind: "desk", count: 2 }], assumptions: ["Окно принято на стене напротив двери."],
   };
   const toolStream = (json: string) => (async function* () {
+      yield { type: "message_start", message: { model: "claude-opus-5-5" } };
     yield { type: "content_block_start", index: 0, content_block: { type: "text", text: "Проектная рекомендация: рабочие места у окна.", citations: [] } };
     yield { type: "content_block_start", index: 1, content_block: { type: "tool_use", id: "t", name: "draw_floor_plan", input: {} } };
     yield { type: "content_block_delta", index: 1, delta: { type: "input_json_delta", partial_json: json.slice(0, 40) } };
@@ -119,5 +123,18 @@ describe("assembleText", () => {
   });
   it("drops only the uncited normative paragraph, not the practical advice around it", () => {
     expect(assembleText([{ text: "Стол поставьте у окна.\nШирина прохода должна быть не менее 1,2 м.\nШкаф — у двери.", cited: false }])).toBe("Стол поставьте у окна.\n\nШкаф — у двери.");
+  });
+
+  it("does not label a reply as Claude Opus 5.5 when another model answered", async () => {
+    retrieve.mockResolvedValue([]);
+    stream.mockResolvedValue((async function* () {
+      yield { type: "message_start", message: { model: "some-other-model" } };
+      yield { type: "content_block_start", index: 0, content_block: { type: "text", text: "Диван удобнее поставить напротив окна.", citations: [] } };
+      yield { type: "message_delta", delta: { stop_reason: "end_turn" } };
+      yield { type: "message_stop" };
+    })());
+    const result = await requestClaude([{ id: "q", role: "user", text: "Как поставить диван?" }], "ru");
+    if (!result.ok) throw new Error("Expected reply");
+    expect(result.reply.provider).toBe("ai");
   });
 });
