@@ -1,4 +1,5 @@
 import { CORPUS_INDEX_URL, CORPUS_SHARD_URLS } from "@/data/regulatory-corpus-manifest";
+import { officialLink } from "@/data/official-sources";
 import source from "@/assets/regulatory/collection.pdf.asset.json";
 import type { RegulatoryFragment } from "@/data/regulatory-fragments";
 import { rankCorpusPages, type CorpusIndex } from "./corpus-search";
@@ -40,13 +41,14 @@ export async function retrieveCorpus(messages: ChatMessage[], lang: Lang, origin
     const doc = meta ? index.documents[meta.document] : undefined;
     if (!meta || !text || !doc || index.report.unreadableOrBlank.includes(meta.page)) return [];
     const label = `${doc.code} — ${doc.title}`;
-    const page = { ru: `PDF с. ${meta.page}${meta.printed ? `, печ. с. ${meta.printed}` : ""}`, kz: `PDF ${meta.page}-б.${meta.printed ? `, баспа ${meta.printed}-б.` : ""}` };
+    const page = { ru: `сборник с. ${meta.page}${meta.printed ? `, печ. с. ${meta.printed}` : ""}`, kz: `жинақ ${meta.page}-б.${meta.printed ? `, баспа ${meta.printed}-б.` : ""}` };
+    const official = officialLink(doc.code, meta.page);
     return [{
-      id: `collection-page-${meta.page}`, text, pdfPage: meta.page, status: "extracted" as const, country: "KZ" as const,
+      id: `collection-page-${meta.page}`, text, pdfPage: meta.page, status: "extracted" as const, country: "KZ" as const, ...(official ? { official } : {}),
       norm: {
         document: label, title: { ru: doc.title, kz: doc.title }, edition: { ru: doc.edition, kz: doc.edition },
-        clause: meta.section || (lang === "ru" ? "страница" : "бет"), page,
-        scope: { ru: "Область применения и актуальность определяются по тексту документа; импорт не подтверждает действительность редакции.", kz: "Қолдану саласы мен өзектілік құжат мәтіні бойынша анықталады; импорт редакцияның қолданысын растамайды." },
+        clause: meta.section, page,
+        scope: { ru: "", kz: "" },
         url: `${source.url}#page=${meta.page}`, checkedAt: "",
       },
     }];

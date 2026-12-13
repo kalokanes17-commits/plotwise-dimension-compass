@@ -1,12 +1,31 @@
 import { GatewayError, streamMessage, type RequestFor } from "@lovable.dev/ai-gateway";
 import { dictionaries, type Lang } from "@/lib/i18n/dictionary";
-import { ENTRIES } from "@/data/dimensions";
 import { selectLibraryEntries } from "./gemini-context";
 import { CLAUDE_MODEL, CLAUDE_SYSTEM_PROMPT, isRegulatoryQuestion, referenceReply, resolveCitation, type NativeCitation } from "./regulatory-context";
 import { retrieveCorpus } from "./corpus.server";
+import { mentionedEntries, uniqueEvidence } from "./evidence";
 import { buildFloorPlan } from "@/lib/plan/layout";
 import { PLAN_TOOL, PLAN_TOOL_NAME, parsePlanToolInput, replyForModel } from "./plan-tool";
 import type { AssistantReply, ChatMessage } from "./types";
+
+const NORMATIVE = /обязател|должн|не\s+менее|не\s+более|требован|міндет|кем\s+емес|тиіс|талап/iu;
+
+/**
+ * Text blocks are consecutive pieces of one answer, so they are joined as written.
+ * An uncited paragraph with a normative claim is dropped unless it runs directly into a cited block.
+ */
+export function assembleText(blocks: { text: string; cited: boolean }[]): string {
+  return blocks.map((block, i) => {
+    if (block.cited) return block.text;
+    const parts = block.text.split(/(\n+)/);
+    return parts.map((part, k) => {
+      if (!part.trim() || !NORMATIVE.test(part)) return part;
+      const leadsIn = k === parts.length - 1 && blocks[i + 1]?.cited === true;
+      const leadsOut = k === 0 && blocks[i - 1]?.cited === true;
+      return leadsIn || leadsOut ? part : "";
+    }).join("");
+  }).join("").replace(/\*\*|^#{1,6}\s+/gm, "").replace(/\n{3,}/g, "\n\n").trim();
+}
 
 export async function requestClaude(messages: ChatMessage[], lang: Lang, signal?: AbortSignal, origin = "http://localhost:8080"): Promise<{ ok: true; reply: AssistantReply } | { ok: false; error: string }> {
   const t = dictionaries[lang].assistant.evidence;
@@ -27,7 +46,7 @@ export async function requestClaude(messages: ChatMessage[], lang: Lang, signal?
   if (!last || last.role !== "user") return { ok: false, error: t.invalid };
   const question = typeof last.content === "string" ? last.content : "";
   last.content = [
-    ...context.fragments.map((fragment) => ({ type: "document" as const, title: `${fragment.norm.document}, ${fragment.norm.clause}`, context: JSON.stringify({ status: fragment.status, edition: fragment.norm.edition, scope: fragment.norm.scope, pdfPage: fragment.pdfPage }), source: { type: "text" as const, media_type: "text/plain" as const, data: fragment.text }, citations: { enabled: true } })),
+    ...context.fragments.map((fragment) => ({ type: "document" as const, title: [fragment.norm.document, fragment.norm.clause].filter(Boolean).join(", "), context: JSON.stringify({ status: fragment.status, edition: fragment.norm.edition, ...(fragment.norm.scope.ru ? { scope: fragment.norm.scope } : {}), pdfPage: fragment.pdfPage }), source: { type: "text" as const, media_type: "text/plain" as const, data: fragment.text }, citations: { enabled: true } })),
     { type: "text", text: JSON.stringify({ question, fallbackLanguage: lang, libraryRecommendations: recommendations }) },
   ];
   try {
@@ -64,22 +83,21 @@ export async function requestClaude(messages: ChatMessage[], lang: Lang, signal?
     const plan = spec ? buildFloorPlan(spec) : undefined;
     const p = dictionaries[lang].plan;
     if (!text && !plan) return { ok: false, error: toolInput === undefined ? t.unavailable : p.failed };
-    const evidence = content.flatMap((block) => block.citations.flatMap((citation) => {
+    const evidence = uniqueEvidence(content.flatMap((block) => block.citations.flatMap((citation) => {
       const resolved = resolveCitation(citation, "", context.fragments, lang);
       return resolved ? [resolved] : [];
-    }));
-    // Keep useful recommendations; uncited blocks containing normative claims are not presented as evidence.
-    const safeText = content.filter((block) => block.citations.some((citation) => resolveCitation(citation, "", context.fragments, lang)) || !/обязател|должн|не\s+менее|не\s+более|требован|міндет|кем\s+емес|тиіс|талап/iu.test(block.text)).map((block) => block.text).join("\n").trim();
+    })));
+    const safeText = assembleText(content.map((block) => ({ text: block.text, cited: block.citations.some((citation) => resolveCitation(citation, "", context.fragments, lang)) })));
     if (!safeText && !plan) return { ok: true, reply: referenceReply(lang, t.noSource) };
-    const ids = new Set(evidence.map((e) => e.fragmentId));
     const reply: AssistantReply = {
       mode: "live", provider: "anthropic-claude", lang, title: plan?.spec.roomLabel || (context.regulatory ? t.title : dictionaries[lang].assistant.title),
       intro: safeText || p.introFallback,
       ...(plan ? { plan } : {}),
       evidence,
-      entries: [...recommendations, ...ENTRIES.filter((e) => ids.has(e.id))],
-      sources: [...new Map(evidence.map((e) => [e.fragmentId, { document: e.document, clause: e.clause, verified: true }])).values()],
-      notices: [...(toolInput !== undefined && !plan ? [{ tone: "caution" as const, text: p.failed }] : []), { tone: "caution", text: context.regulatory ? `${t.grounded} ${t.limit}` : t.limit }], links: ["library", "calculator"],
+      // Only library values the reply actually names; the sources are the evidence rows themselves.
+      entries: mentionedEntries(recommendations, safeText, lang),
+      ...(toolInput !== undefined && !plan ? { notices: [{ tone: "caution" as const, text: p.failed }] } : {}),
+      links: ["library", "calculator"],
     };
     return { ok: true, reply };
   } catch (error) {

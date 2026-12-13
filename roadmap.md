@@ -77,3 +77,10 @@ Verification: 62 tests pass; real Claude Preview replies in RU (6.2.7: no fixed 
 - [x] Claude submits a specification through a tool; sketch, inputs and regulatory grounds shown under the reply
 - [x] Zoom dialog, SVG download, sketches saved in chat history, follow-up changes as new versions
 - [x] Live checks: RU bedroom request, follow-up change, reload, phone view
+
+## Current task: official sources and reply layout
+
+- [x] "Official sources" block on the library page and in the footer (RU/KZ)
+- [x] Solution first, compact regulatory basis, full quotes collapsed; repeated caveats, duplicate sources, empty clause labels and unused library cards removed
+- [x] "Open official source" button for СН РК 3.02-01-2023 and СП РК 3.02-102-2014 with converted page numbers; uploaded copy linked separately
+- [x] Live RU and KZ checks in Preview, links and buttons verified

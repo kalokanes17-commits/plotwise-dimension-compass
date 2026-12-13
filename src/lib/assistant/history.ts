@@ -74,7 +74,8 @@ function isAssistantReply(value: unknown): value is AssistantReply {
     (value["lang"] === "ru" || value["lang"] === "kz") &&
     typeof value["title"] === "string" &&
     (value["evidence"] === undefined || (Array.isArray(value["evidence"]) && value["evidence"].every((e) =>
-      isRecord(e) && ["fragmentId", "statement", "quote", "document", "clause", "url", "page", "edition", "scope"].every((key) => typeof e[key] === "string")
+      isRecord(e) && ["fragmentId", "statement", "quote", "document", "clause", "url", "page", "edition", "scope"].every((key) => typeof e[key] === "string") &&
+      (e["officialUrl"] === undefined || typeof e["officialUrl"] === "string") && (e["officialPage"] === undefined || typeof e["officialPage"] === "number")
     ))) &&
     (value["plan"] === undefined || isFloorPlan(value["plan"])) &&
     (value["intro"] === undefined || typeof value["intro"] === "string") &&

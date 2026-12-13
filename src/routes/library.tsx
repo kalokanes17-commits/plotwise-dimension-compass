@@ -14,6 +14,7 @@ import {
 import { useMemo, useState, type ReactNode } from "react";
 
 import { EntryCard } from "@/components/site/EntryCard";
+import { OfficialSources } from "@/components/site/OfficialSources";
 import { PageIntro } from "@/components/site/PageIntro";
 import { StatusLegend } from "@/components/site/StatusBadge";
 import { Button } from "@/components/ui/button";
@@ -132,6 +133,7 @@ function LibraryPage() {
         <div className="card-surface mt-8 max-w-3xl p-5">
           <StatusLegend />
         </div>
+        <OfficialSources card className="mt-4 max-w-3xl" />
       </PageIntro>
 
       <div className="sticky top-16 z-30 border-b border-border bg-background/90 backdrop-blur-md">

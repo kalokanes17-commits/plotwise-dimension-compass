@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { REGULATORY_FRAGMENTS } from "@/data/regulatory-fragments";
 import { dictionaries } from "@/lib/i18n/dictionary";
-import { requestClaude } from "./claude.server";
+import { assembleText, requestClaude } from "./claude.server";
 
 const { stream, retrieve } = vi.hoisted(() => ({ stream: vi.fn(), retrieve: vi.fn() }));
 vi.mock("@lovable.dev/ai-gateway", () => ({ streamMessage: stream, GatewayError: class extends Error {} }));
@@ -106,5 +106,18 @@ describe("Claude floor plan tool", () => {
     if (!result.ok) throw new Error("Expected reply");
     expect(result.reply.plan).toBeUndefined();
     expect(result.reply.notices?.[0]?.text).toBe(dictionaries.ru.plan.failed);
+  });
+});
+
+describe("assembleText", () => {
+  it("joins cited and connecting pieces as one sentence and strips Markdown marks", () => {
+    expect(assembleText([
+      { text: "**Решение**\nПоставьте кровать у глухой стены.\n\nНормы требуют, чтобы ", cited: false },
+      { text: "каждое жилое помещение имело окно", cited: true },
+      { text: ".", cited: false },
+    ])).toBe("Решение\nПоставьте кровать у глухой стены.\n\nНормы требуют, чтобы каждое жилое помещение имело окно.");
+  });
+  it("drops only the uncited normative paragraph, not the practical advice around it", () => {
+    expect(assembleText([{ text: "Стол поставьте у окна.\nШирина прохода должна быть не менее 1,2 м.\nШкаф — у двери.", cited: false }])).toBe("Стол поставьте у окна.\n\nШкаф — у двери.");
   });
 });

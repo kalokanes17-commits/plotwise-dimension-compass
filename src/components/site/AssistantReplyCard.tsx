@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { AlertTriangle, ArrowRight, FileText, HelpCircle, Info, ListChecks } from "lucide-react";
+import { AlertTriangle, ArrowRight, ChevronDown, ExternalLink, FileText, HelpCircle, Info, ListChecks } from "lucide-react";
 
 import type { AssistantReply } from "@/lib/assistant";
+import { clauseLabel, groupEvidence, isBoilerplate, shortQuote } from "@/lib/assistant/evidence";
 import { dictionaries } from "@/lib/i18n/dictionary";
 import { cn } from "@/lib/utils";
 
@@ -13,17 +14,62 @@ import { LogoMark } from "./Logo";
 export function AssistantReplyCard({ reply }: { reply: AssistantReply }) {
   const t = dictionaries[reply.lang];
   const a = t.assistant;
-  const evidence = reply.evidence ?? [];
-  const evidenceList = evidence.map((e, i) => (
-    <div key={`${e.fragmentId}-${i}`} className="space-y-2 border-l-2 border-primary pl-4 text-sm leading-relaxed">
-      {e.statement && <p className="whitespace-pre-wrap break-words">{e.statement}</p>}
-      <blockquote className="text-muted-foreground">«{e.quote}»</blockquote>
-      <p className="text-xs text-muted-foreground">{e.document} · {t.norm.clause} {e.clause} · {e.page}</p>
-      <p className="text-xs text-muted-foreground">{t.norm.edition}: {e.edition}</p>
-      <p className="text-xs text-muted-foreground">{t.norm.scope}: {e.scope}</p>
-      <a href={e.url} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-primary hover:underline">{t.norm.openPdf} ↗</a>
+  const src = t.sources;
+  const groups = groupEvidence(reply.evidence ?? []);
+  const quoteCount = groups.reduce((sum, g) => sum + g.items.length, 0);
+  const linkClass = "inline-flex items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline";
+  const evidenceList = (
+    <div className="space-y-4" data-testid="evidence">
+      {groups.map((g) => {
+        const first = g.items[0];
+        if (!first) return null;
+        const clause = clauseLabel(g.clause, t.norm.clause);
+        // The uploaded copy is linked separately; hidden when it is the official file itself.
+        const copies = [...new Map(g.items.filter((e) => e.url.split("#")[0] !== e.officialUrl?.split("#")[0]).map((e) => [e.url, e])).values()];
+        return (
+          <div key={g.key} className="space-y-1.5 border-l-2 border-primary pl-4 text-sm leading-relaxed">
+            <p className="break-words font-medium text-foreground">
+              {g.document}
+              {clause ? <span className="font-mono text-xs font-normal text-primary"> · {clause}</span> : null}
+            </p>
+            {g.edition && <p className="line-clamp-2 text-xs text-muted-foreground">{t.norm.edition}: {g.edition}</p>}
+            <blockquote className="break-words text-muted-foreground">«{shortQuote(first.quote)}»</blockquote>
+            <div className="flex flex-wrap gap-x-4 gap-y-1">
+              {first.officialUrl && (
+                <a href={first.officialUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                  {src.openOfficial}{first.officialPage ? `, ${src.officialPage.replace("{n}", String(first.officialPage))}` : ""} <ExternalLink className="size-3" />
+                </a>
+              )}
+              {copies.map((e) => (
+                <a key={e.url} href={e.url} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                  {src.openCopy}: {e.page} <ExternalLink className="size-3" />
+                </a>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+      <details className="group text-sm" data-testid="evidence-full">
+        <summary className="flex cursor-pointer list-none items-center gap-1.5 text-xs font-medium text-foreground/80 hover:text-foreground [&::-webkit-details-marker]:hidden">
+          <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" />
+          {src.fullQuotes} ({quoteCount})
+        </summary>
+        <div className="mt-3 space-y-3">
+          {groups.flatMap((g) => g.items).map((e, i) => {
+            const clause = clauseLabel(e.clause, t.norm.clause);
+            return (
+              <div key={`${e.fragmentId}-${i}`} className="space-y-1 rounded-lg bg-muted/60 p-3 leading-relaxed">
+                <p className="text-xs text-muted-foreground">{[e.document, clause, e.page].filter(Boolean).join(" · ")}</p>
+                <blockquote className="whitespace-pre-wrap break-words">«{e.quote}»</blockquote>
+                {e.scope && !isBoilerplate(e.scope) && <p className="text-xs text-muted-foreground">{t.norm.scope}: {e.scope}</p>}
+              </div>
+            );
+          })}
+        </div>
+      </details>
     </div>
-  ));
+  );
+  const notices = (reply.notices ?? []).filter((n) => !isBoilerplate(n.text));
   return (
     <article className="card-surface overflow-hidden">
       <header className="flex flex-wrap items-center gap-2 border-b border-border bg-muted/60 px-5 py-3">
@@ -52,14 +98,14 @@ export function AssistantReplyCard({ reply }: { reply: AssistantReply }) {
         {reply.plan && <FloorPlanCard plan={reply.plan} lang={reply.lang} />}
 
         {reply.plan && (
-          <PlanDetails title={`${t.plan.norms}${evidence.length ? ` (${evidence.length})` : ""}`} testId="plan-norms">
-            {evidence.length > 0 ? <div className="space-y-4">{evidenceList}</div> : <p className="text-muted-foreground">{t.plan.noNorms}</p>}
+          <PlanDetails title={`${t.plan.norms}${groups.length ? ` (${groups.length})` : ""}`} testId="plan-norms">
+            {groups.length > 0 ? evidenceList : <p className="text-muted-foreground">{t.plan.noNorms}</p>}
           </PlanDetails>
         )}
 
-        {!reply.plan && evidence.length > 0 && (
+        {!reply.plan && groups.length > 0 && (
           <section className="space-y-4">
-            <p className="eyebrow text-muted-foreground">{a.evidence.heading}</p>
+            <p className="eyebrow text-muted-foreground">{src.basis}</p>
             {evidenceList}
           </section>
         )}
@@ -147,7 +193,7 @@ export function AssistantReplyCard({ reply }: { reply: AssistantReply }) {
           </div>
         )}
 
-        {reply.notices?.map((n) => (
+        {notices.map((n) => (
           <div
             key={n.text}
             className={cn(
@@ -166,7 +212,7 @@ export function AssistantReplyCard({ reply }: { reply: AssistantReply }) {
           </div>
         ))}
 
-        {reply.sources && reply.sources.length > 0 && (
+        {groups.length === 0 && reply.sources && reply.sources.length > 0 && (
           <div>
             <p className="eyebrow mb-2 text-muted-foreground">{a.source}</p>
             <ul className="space-y-1.5">

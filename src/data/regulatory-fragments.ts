@@ -8,6 +8,8 @@ export interface RegulatoryFragment {
   text: string;
   pdfPage: number;
   status: "verified" | "unverified" | "extracted";
+  /** Confirmed official PDF and the page converted to its own numbering. */
+  official?: { url: string; page: number };
   country: "KZ";
 }
 

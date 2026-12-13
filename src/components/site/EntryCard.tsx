@@ -1,6 +1,7 @@
 import type { DimensionEntry } from "@/data/dimensions";
-import type { Lang } from "@/lib/i18n/dictionary";
+import { dictionaries, type Lang } from "@/lib/i18n/dictionary";
 import { useLanguage } from "@/lib/i18n/language";
+import { isOfficialUrl } from "@/data/official-sources";
 import { cn } from "@/lib/utils";
 
 import { StatusBadge } from "./StatusBadge";
@@ -15,8 +16,9 @@ export function EntryCard({
   lang?: Lang;
   compact?: boolean;
 }) {
-  const { lang: uiLang, t } = useLanguage();
+  const { lang: uiLang } = useLanguage();
   const lang = langOverride ?? uiLang;
+  const t = dictionaries[lang];
   return (
     <article className={cn("card-surface card-interactive flex flex-col", compact ? "p-4" : "p-5")}>
       <h3 className="font-sans text-sm font-semibold tracking-normal text-foreground">
@@ -38,7 +40,7 @@ export function EntryCard({
         {entry.note[lang]}
       </p>
       <div className="mt-4 space-y-2 border-t border-border pt-3">
-        <StatusBadge status={entry.status} />
+        <StatusBadge status={entry.status} lang={lang} />
         {entry.source && (
           <p className="text-[0.72rem] leading-snug text-muted-foreground">{entry.source[lang]}</p>
         )}
@@ -53,7 +55,7 @@ export function EntryCard({
         )}
         {entry.norm && (
           <a href={entry.norm.url} target="_blank" rel="noopener noreferrer" className="inline-flex text-xs font-medium text-primary underline-offset-4 hover:underline">
-            {t.norm.openPdf} ↗
+            {isOfficialUrl(entry.norm.url) ? t.sources.openOfficial : t.norm.openPdf} ↗
           </a>
         )}
       </div>

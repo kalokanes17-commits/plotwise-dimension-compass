@@ -14,6 +14,10 @@ export interface ReplyEvidence {
   page: string;
   edition: string;
   scope: string;
+  /** Direct link to the official PDF, set only for documents with a confirmed official file. */
+  officialUrl?: string;
+  /** Page inside the official PDF (differs from the page of the uploaded collection). */
+  officialPage?: number;
 }
 
 /** A citation the reply relies on. `verified: false` must be shown as "needs verification". */

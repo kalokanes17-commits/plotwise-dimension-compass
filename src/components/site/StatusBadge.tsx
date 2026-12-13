@@ -1,6 +1,7 @@
 import { AlertTriangle, BadgeCheck, PenLine, Ruler } from "lucide-react";
 
 import type { RefStatus } from "@/data/dimensions";
+import { dictionaries, type Lang } from "@/lib/i18n/dictionary";
 import { useLanguage } from "@/lib/i18n/language";
 import { cn } from "@/lib/utils";
 
@@ -17,8 +18,9 @@ const STYLE: Record<RefStatus, { className: string; Icon: typeof Ruler }> = {
   },
 };
 
-export function StatusBadge({ status, className }: { status: RefStatus; className?: string }) {
-  const { t } = useLanguage();
+export function StatusBadge({ status, className, lang }: { status: RefStatus; className?: string; lang?: Lang }) {
+  const ui = useLanguage();
+  const t = lang ? dictionaries[lang] : ui.t;
   const { className: tone, Icon } = STYLE[status];
   return (
     <span

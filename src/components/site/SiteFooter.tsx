@@ -3,12 +3,13 @@ import { Link } from "@tanstack/react-router";
 import { useLanguage } from "@/lib/i18n/language";
 
 import { Logo } from "./Logo";
+import { OfficialSources } from "./OfficialSources";
 
 export function SiteFooter() {
   const { t } = useLanguage();
   return (
     <footer className="border-t border-border bg-muted">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.5fr_1fr] lg:px-8">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.3fr_0.9fr_1.5fr] lg:px-8">
         <div className="max-w-md space-y-4">
           <Logo />
           <p className="text-sm leading-relaxed text-muted-foreground">{t.footer.about}</p>
@@ -47,6 +48,7 @@ export function SiteFooter() {
             </li>
           </ul>
         </div>
+        <OfficialSources className="md:col-span-2 lg:col-span-1" />
       </div>
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-5 font-mono text-xs text-muted-foreground sm:px-6 lg:px-8">
