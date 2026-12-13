@@ -256,9 +256,6 @@ export function AssistantChat({ chatId }: { chatId: string }) {
                 </li>
               ))}
             </ul>
-            <p className="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">
-              {a.liveNotice}
-            </p>
           </div>
           <div className="card-surface p-5">
             <p className="eyebrow mb-3 text-muted-foreground">{a.statusLegend}</p>
@@ -322,10 +319,12 @@ export function AssistantChat({ chatId }: { chatId: string }) {
             </div>
           </header>
 
-          <div className="flex items-start gap-2 border-b border-caution-foreground/15 bg-caution px-4 py-2.5 text-xs leading-relaxed text-caution-foreground sm:px-6">
-            <Info className="mt-0.5 size-3.5 shrink-0" />
-            {connectionVerified ? a.liveNotice : a.connectionPending}
-          </div>
+          {!connectionVerified && (
+            <div className="flex items-start gap-2 border-b border-caution-foreground/15 bg-caution px-4 py-2.5 text-xs leading-relaxed text-caution-foreground sm:px-6">
+              <Info className="mt-0.5 size-3.5 shrink-0" />
+              {a.connectionPending}
+            </div>
+          )}
 
           <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
             {messages.length === 0 ? (

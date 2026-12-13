@@ -3,7 +3,7 @@ import type { Lang } from "@/lib/i18n/dictionary";
 import type { ReplyEvidence } from "./types";
 
 /** General caveats that used to be attached to every reply and card; hidden in saved chats too. */
-export const isBoilerplate = (text: string): boolean => /импорт не подтверждает|импорт редакция/i.test(text);
+export const isBoilerplate = (text: string): boolean => /импорт не подтверждает|импорт редакция|не заменяют действующие нормы|қолданыстағы нормаларды алмастырмайды/i.test(text);
 
 export function uniqueEvidence(list: ReplyEvidence[]): ReplyEvidence[] {
   const seen = new Set<string>();

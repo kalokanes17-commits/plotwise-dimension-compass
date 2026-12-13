@@ -80,7 +80,7 @@ export async function requestGemini(apiKey: string, messages: ChatMessage[], lan
         }),
         ...[...new Set(used.filter((entry) => !(entry.status === "verified" && entry.norm)).map((entry) => entry.source?.[output.lang]).filter((source): source is string => Boolean(source)))].map((document) => ({ document, verified: false })),
       ],
-      notices: [{ tone: "caution", text: dictionaries[output.lang].assistant.liveNotice }], links: ["library", "calculator"],
+      links: ["library", "calculator"],
     };
     return { ok: true, reply };
   } catch {
