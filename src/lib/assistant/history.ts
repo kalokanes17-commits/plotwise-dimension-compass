@@ -61,7 +61,7 @@ function isDimensionEntry(value: unknown): value is DimensionEntry {
   );
 }
 
-function isAssistantReply(value: unknown): value is AssistantReply {
+export function isAssistantReply(value: unknown): value is AssistantReply {
   if (!isRecord(value)) return false;
   const results = value["results"];
   const sources = value["sources"];

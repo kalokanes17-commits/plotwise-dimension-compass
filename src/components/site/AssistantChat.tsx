@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, ArrowUp, History, Info, Loader2, MessageSquareText, Plus } from "lucide-react";
+import { ArrowLeft, ArrowUp, History, Info, Loader2, MessageSquareText, Plus, RotateCw } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import { getAssistantProvider, type ChatMessage } from "@/lib/assistant";
+import { AssistantError } from "@/lib/assistant/errors";
 import {
   createChatId,
   createStoredChat,
@@ -129,15 +130,8 @@ export function AssistantChat({ chatId }: { chatId: string }) {
     }
   };
 
-  const send = async (text: string) => {
-    const question = text.trim();
-    const originChat = chatsRef.current.find((chat) => chat.id === chatId);
-    if (!question || !originChat || controllersRef.current.has(chatId)) return;
-
-    const userMessage: ChatMessage = { id: nextId(), role: "user", text: question };
-    const history = [...originChat.messages, userMessage];
-    commitChats((current) => updateChatMessages(current, chatId, history, a.history.untitled));
-    setInput("");
+  /** One request for a history that ends with the user's question; never repeated automatically. */
+  const request = async (history: ChatMessage[]) => {
     setPendingIds((current) => new Set(current).add(chatId));
     const controller = new AbortController();
     controllersRef.current.set(chatId, controller);
@@ -160,11 +154,12 @@ export function AssistantChat({ chatId }: { chatId: string }) {
       const reply = await respond({ messages: history, lang, signal: controller.signal });
       appendToOrigin({ id: nextId(), role: "assistant", reply });
     } catch (error) {
-      appendToOrigin({
-        id: nextId(),
-        role: "error",
-        text: error instanceof Error ? error.message : a.error,
-      });
+      const failure = error instanceof AssistantError ? error : new AssistantError("http");
+      const text =
+        failure.kind === "provider"
+          ? failure.message
+          : `${a.errors[failure.kind]}${failure.status ? ` (HTTP ${failure.status})` : ""}`;
+      appendToOrigin({ id: nextId(), role: "error", text: text || a.error, kind: failure.kind });
     } finally {
       controllersRef.current.delete(chatId);
       setPendingIds((current) => {
@@ -174,6 +169,29 @@ export function AssistantChat({ chatId }: { chatId: string }) {
       });
       if (activeIdRef.current === chatId) inputRef.current?.focus();
     }
+  };
+
+  const send = async (text: string) => {
+    const question = text.trim();
+    const originChat = chatsRef.current.find((chat) => chat.id === chatId);
+    if (!question || !originChat || controllersRef.current.has(chatId)) return;
+
+    const userMessage: ChatMessage = { id: nextId(), role: "user", text: question };
+    const history = [...originChat.messages, userMessage];
+    commitChats((current) => updateChatMessages(current, chatId, history, a.history.untitled));
+    setInput("");
+    await request(history);
+  };
+
+  /** Manual retry: the failed question stays in place and is sent once more. */
+  const retry = async () => {
+    const originChat = chatsRef.current.find((chat) => chat.id === chatId);
+    if (!originChat || controllersRef.current.has(chatId)) return;
+    const history = [...originChat.messages];
+    while (history.at(-1)?.role === "error") history.pop();
+    if (history.at(-1)?.role !== "user") return;
+    commitChats((current) => updateChatMessages(current, chatId, history, a.history.untitled));
+    await request(history);
   };
 
   const onSubmit = (event: FormEvent) => {
@@ -331,7 +349,7 @@ export function AssistantChat({ chatId }: { chatId: string }) {
               </div>
             ) : (
               <ol className="mx-auto max-w-3xl space-y-6">
-                {messages.map((message) => (
+                {messages.map((message, index) => (
                   <li key={message.id}>
                     {message.role === "user" && (
                       <div className="flex justify-end">
@@ -343,9 +361,26 @@ export function AssistantChat({ chatId }: { chatId: string }) {
                     )}
                     {message.role === "assistant" && <AssistantReplyCard reply={message.reply} />}
                     {message.role === "error" && (
-                      <p className="rounded-xl border border-destructive/30 bg-card px-4 py-3 text-sm text-destructive">
-                        {message.text}
-                      </p>
+                      <div
+                        role="alert"
+                        className="flex flex-wrap items-center gap-3 rounded-xl border border-destructive/30 bg-card px-4 py-3"
+                      >
+                        <p className="min-w-0 flex-1 basis-56 text-sm text-destructive">
+                          {message.text}
+                        </p>
+                        {index === messages.length - 1 && !pending && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="shrink-0"
+                            onClick={() => void retry()}
+                          >
+                            <RotateCw className="h-4 w-4" aria-hidden />
+                            {a.retry}
+                          </Button>
+                        )}
+                      </div>
                     )}
                   </li>
                 ))}

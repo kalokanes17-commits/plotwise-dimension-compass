@@ -1,3 +1,4 @@
+import type { AssistantErrorKind } from "./errors";
 import type { DimensionEntry } from "@/data/dimensions";
 import type { Lang } from "@/lib/i18n/dictionary";
 import type { FloorPlan } from "@/lib/plan/types";
@@ -52,7 +53,7 @@ export interface AssistantReply {
 export type ChatMessage =
   | { id: string; role: "user"; text: string }
   | { id: string; role: "assistant"; reply: AssistantReply }
-  | { id: string; role: "error"; text: string };
+  | { id: string; role: "error"; text: string; kind?: AssistantErrorKind | undefined };
 
 export interface AssistantRequest {
   messages: ChatMessage[];
