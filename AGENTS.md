@@ -41,4 +41,5 @@ use the editor.
 
 - Verified textual reference entries use `unit: text`, empty measurement value and `norm` metadata; selection prioritizes exact clauses and citations come only from selected source entries, so AI cannot invent or upgrade reference cards.
 - Claude uses the gateway Messages surface with native citations and no strict JSON output; the server adapts completed text blocks to the existing reply contract so historical chats stay compatible.
-- Checked PDF fragments live in a small static corpus searched by exact clause and terms; native quote offsets and text must match a selected fragment before server-owned source metadata can be returned.
+- The full regulatory PDF is extracted once into immutable CDN page shards and a lexical RU/KZ index; server retrieval reads ranked pages, neighbours and scope before every Claude request, avoiding per-request PDF parsing and client-side corpus downloads.
+- Imported source text has extracted status, never verified legal status; native quote offsets must match selected pages and source links use original physical PDF pages, so import cannot upgrade authority or invent citations.

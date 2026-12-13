@@ -1,5 +1,12 @@
 # PlotWise AI roadmap
 
+## Current task: full uploaded regulatory collection
+
+- [ ] Extract all 6374 PDF pages, OCR low-text pages and record unresolved pages
+- [ ] Persist page text, document boundaries and a ranked RU/KZ search index
+- [ ] Connect retrieval to every Claude message and preserve source page links
+- [ ] Verify real RU/KZ practical questions, follow-up, other documents and reload
+
 ## Current task: scale calculator
 
 - [x] Add four programmatic scale modes with mm/cm/m, presets and custom denominators

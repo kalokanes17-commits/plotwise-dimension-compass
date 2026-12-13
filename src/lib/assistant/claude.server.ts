@@ -2,13 +2,20 @@ import { GatewayError, streamMessage, type RequestFor } from "@lovable.dev/ai-ga
 import { dictionaries, type Lang } from "@/lib/i18n/dictionary";
 import { ENTRIES } from "@/data/dimensions";
 import { selectLibraryEntries } from "./gemini-context";
-import { CLAUDE_MODEL, CLAUDE_SYSTEM_PROMPT, prepareRegulatoryContext, referenceReply, resolveCitation, type NativeCitation } from "./regulatory-context";
+import { CLAUDE_MODEL, CLAUDE_SYSTEM_PROMPT, isRegulatoryQuestion, referenceReply, resolveCitation, type NativeCitation } from "./regulatory-context";
+import { retrieveCorpus } from "./corpus.server";
 import type { AssistantReply, ChatMessage } from "./types";
 
-export async function requestClaude(messages: ChatMessage[], lang: Lang, signal?: AbortSignal): Promise<{ ok: true; reply: AssistantReply } | { ok: false; error: string }> {
+export async function requestClaude(messages: ChatMessage[], lang: Lang, signal?: AbortSignal, origin = "http://localhost:8080"): Promise<{ ok: true; reply: AssistantReply } | { ok: false; error: string }> {
   const t = dictionaries[lang].assistant.evidence;
-  const context = prepareRegulatoryContext(messages, lang);
-  if (context.reply) return { ok: true, reply: context.reply };
+  let fragments;
+  try {
+    fragments = await retrieveCorpus(messages, lang, origin);
+  } catch {
+    return { ok: false, error: t.corpusUnavailable };
+  }
+  const latestMessage = messages.at(-1);
+  const context = { fragments, regulatory: isRegulatoryQuestion(latestMessage?.role === "user" ? latestMessage.text : "") };
   const recommendations = selectLibraryEntries(messages).filter((entry) => entry.status === "typical" || entry.status === "illustrative");
   const history: RequestFor<"messages">["messages"] = messages.filter((m) => m.role !== "error").map((m) => ({
     role: m.role === "user" ? "user" : "assistant",
@@ -44,16 +51,18 @@ export async function requestClaude(messages: ChatMessage[], lang: Lang, signal?
     const text = content.map((block) => block.text).join("\n").trim();
     if (!text) return { ok: false, error: t.unavailable };
     const evidence = content.flatMap((block) => block.citations.flatMap((citation) => {
-      const resolved = resolveCitation(citation, block.text.trim(), context.fragments, lang);
+      const resolved = resolveCitation(citation, "", context.fragments, lang);
       return resolved ? [resolved] : [];
     }));
-    if (context.regulatory && !evidence.length) return { ok: true, reply: referenceReply(lang, t.noSource) };
+    // Keep useful recommendations; uncited blocks containing normative claims are not presented as evidence.
+    const safeText = content.filter((block) => block.citations.some((citation) => resolveCitation(citation, "", context.fragments, lang)) || !/обязател|должн|не\s+менее|не\s+более|требован|міндет|кем\s+емес|тиіс|талап/iu.test(block.text)).map((block) => block.text).join("\n").trim();
+    if (!safeText) return { ok: true, reply: referenceReply(lang, t.noSource) };
     const ids = new Set(evidence.map((e) => e.fragmentId));
     const reply: AssistantReply = {
       mode: "live", provider: "anthropic-claude", lang, title: context.regulatory ? t.title : dictionaries[lang].assistant.title,
-      intro: text,
+      intro: safeText,
       evidence,
-      entries: context.regulatory ? ENTRIES.filter((e) => ids.has(e.id)) : recommendations,
+      entries: [...recommendations, ...ENTRIES.filter((e) => ids.has(e.id))],
       sources: [...new Map(evidence.map((e) => [e.fragmentId, { document: e.document, clause: e.clause, verified: true }])).values()],
       notices: [{ tone: "caution", text: context.regulatory ? `${t.grounded} ${t.limit}` : t.limit }], links: ["library", "calculator"],
     };

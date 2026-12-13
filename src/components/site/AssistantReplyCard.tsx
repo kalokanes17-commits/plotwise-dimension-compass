@@ -42,7 +42,7 @@ export function AssistantReplyCard({ reply }: { reply: AssistantReply }) {
             <p className="eyebrow text-muted-foreground">{a.evidence.heading}</p>
             {reply.evidence.map((e, i) => (
               <div key={`${e.fragmentId}-${i}`} className="space-y-2 border-l-2 border-primary pl-4 text-sm leading-relaxed">
-                <p className="whitespace-pre-wrap break-words">{e.statement}</p>
+                {e.statement && <p className="whitespace-pre-wrap break-words">{e.statement}</p>}
                 <blockquote className="text-muted-foreground">«{e.quote}»</blockquote>
                 <p className="text-xs text-muted-foreground">{e.document} · {t.norm.clause} {e.clause} · {e.page}</p>
                 <p className="text-xs text-muted-foreground">{t.norm.edition}: {e.edition}</p>

@@ -18,5 +18,6 @@ export const askClaude = createServerFn({ method: "POST" })
     const lang = getQuestionLanguage(data.messages.at(-1)?.text ?? "", data.lang);
     const messages: ChatMessage[] = data.messages.map((m) => m.role === "user" ? m : { id: m.id, role: "assistant", reply: { mode: "live", lang, title: "", intro: m.text } });
     const { requestClaude } = await import("./claude.server");
-    return requestClaude(messages, lang, getRequest().signal);
+    const request = getRequest();
+    return requestClaude(messages, lang, request.signal, new URL(request.url).origin);
   });

@@ -68,4 +68,16 @@ describe("checked regulatory corpus", () => {
     writeChatHistory(storage, [chat]);
     expect(readChatHistory(storage).chats[0]?.messages).toEqual(chat.messages);
   });
+  it("resolves imported page quotations without upgrading the fragment to verified", () => {
+    const base = REGULATORY_FRAGMENTS[0];
+    if (!base) throw new Error("Missing fixture");
+    const text = "4.2.1 Вход оборудуется пандусом.\nПримечание: учитывается область применения.";
+    const fragment = { ...base, id: "collection-page-200", status: "extracted" as const, text, pdfPage: 200, norm: { ...base.norm, url: "/__l5e/assets-v1/source/collection.pdf#page=200", page: { ru: "PDF с. 200", kz: "PDF 200-б." } } };
+    const quote = "Вход оборудуется пандусом.";
+    const start = text.indexOf(quote);
+    const result = resolveCitation({ type: "char_location", document_index: 0, start_char_index: start, end_char_index: start + quote.length, cited_text: quote }, "", [fragment], "ru");
+    expect(result?.clause).toBe("4.2.1");
+    expect(result?.url).toContain("#page=200");
+    expect(fragment.status).toBe("extracted");
+  });
 });

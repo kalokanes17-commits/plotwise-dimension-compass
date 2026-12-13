@@ -7,7 +7,7 @@ export interface RegulatoryFragment {
   norm: NormRef;
   text: string;
   pdfPage: number;
-  status: "verified" | "unverified";
+  status: "verified" | "unverified" | "extracted";
   country: "KZ";
 }
 
