@@ -80,4 +80,14 @@ describe("checked regulatory corpus", () => {
     expect(result?.url).toContain("#page=200");
     expect(fragment.status).toBe("extracted");
   });
+  it("names the clause a quotation itself opens with, not the heading before it", () => {
+    const base = REGULATORY_FRAGMENTS[0];
+    if (!base) throw new Error("Missing fixture");
+    const text = "4.2.2.14 Ширина пандуса принимается по расчёту.\n4.2.2.15 Уклон пандусов следует принимать не более 1:6.";
+    const fragment = { ...base, id: "collection-page-201", status: "extracted" as const, text };
+    const quote = "4.2.2.15 Уклон пандусов следует принимать не более 1:6.";
+    const start = text.indexOf(quote);
+    const result = resolveCitation({ type: "char_location", document_index: 0, start_char_index: start, end_char_index: start + quote.length, cited_text: quote }, "", [fragment], "ru");
+    expect(result?.clause).toBe("4.2.2.15");
+  });
 });

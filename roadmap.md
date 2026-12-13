@@ -62,3 +62,11 @@ Verification: 62 tests pass; real Claude Preview replies in RU (6.2.7: no fixed 
 - [x] Add versioned browser-only storage for separate chats and full structured messages
 - [x] Add dedicated chat URLs, desktop/mobile history, search, continuation and confirmed deletion
 - [x] Verify two-chat persistence, reload restoration, selected-thread continuation and deletion with mocked/test data
+
+## Current task: full regulatory collection in chat
+
+- [x] Extract all 6374 PDF pages (6312 with text layer, 8 via OCR, 54 blank or image-only) from a structure-repaired copy
+- [x] Build document map (65 automatically bounded parts, 37 document codes), RU/KZ lexical index with clause numbers, 64 CDN page shards
+- [x] Server retrieval before every Claude request; citations resolved to original PDF pages with status `extracted`
+- [x] Live preview checks: RU ramp question, RU clause 6.2.7 question, KZ question
+- [ ] Not done: 42 pages hold only drawings/scans without readable text; document editions are read from title pages, not checked against the official register

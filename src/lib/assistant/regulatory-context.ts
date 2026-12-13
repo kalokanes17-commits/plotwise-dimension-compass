@@ -73,6 +73,8 @@ export function resolveCitation(citation: NativeCitation, statement: string, fra
   if (quote !== citation.cited_text || !quote.trim()) return undefined;
   const preceding = fragment.text.slice(0, start + 1);
   const clauses = [...preceding.matchAll(/^\s*(\d+\.\d+(?:\.\d+)*|(?:Таблица|Кесте|Приложение|Қосымша)\s+[\w.\-]+)/gmi)];
-  const clause = fragment.status === "extracted" ? clauses.at(-1)?.[1] ?? fragment.norm.clause : fragment.norm.clause;
+  // A quote that opens with its own clause number names that clause, not the heading before it.
+  const own = quote.match(/^\s*(\d+\.\d+(?:\.\d+)*)\*?\s/)?.[1];
+  const clause = fragment.status === "extracted" ? own ?? clauses.at(-1)?.[1] ?? fragment.norm.clause : fragment.norm.clause;
   return { fragmentId: fragment.id, statement, quote, document: fragment.norm.document, clause, url: fragment.norm.url, page: fragment.norm.page[lang], edition: fragment.norm.edition[lang], scope: fragment.norm.scope[lang] };
 }
